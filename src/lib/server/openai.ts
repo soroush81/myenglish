@@ -23,7 +23,14 @@ export function describeOpenAIError(err: unknown): { status: number; code: strin
     if (status === 401) return { status: 502, code: "openai_auth", message: "The OpenAI API key was rejected. Check OPENAI_API_KEY." };
     if (status === 403) return { status: 502, code: "openai_forbidden", message: "This OpenAI account doesn't have access to the requested model." };
     if (status === 404) return { status: 502, code: "openai_model", message: "The configured model isn't available to this API key." };
-    if (status === 429) return { status: 503, code: "openai_rate_limited", message: "OpenAI is rate-limiting or out of quota. Try again in a minute." };
+    if (status === 429 && (err.code === "insufficient_quota" || /quota|billing/i.test(err.message))) {
+      return {
+        status: 402,
+        code: "openai_no_credits",
+        message: "Your OpenAI account has no API credits. Add credits at platform.openai.com → Settings → Billing (ChatGPT Plus doesn't include API usage).",
+      };
+    }
+    if (status === 429) return { status: 503, code: "openai_rate_limited", message: "OpenAI is rate-limiting requests. Wait a minute and try again." };
     if (status === 400) return { status: 502, code: "openai_bad_request", message: "OpenAI rejected the session setup." };
     return { status: 502, code: "openai_unavailable", message: "OpenAI is temporarily unavailable. Try again shortly." };
   }
