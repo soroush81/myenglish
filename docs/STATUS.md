@@ -143,6 +143,15 @@ browser tests, including the full Gemini flow ending in the rendered feedback re
 - **Limitation:** authentic, licensed American audio (public-domain/CC with attribution) isn't integrated yet; the
   synthetic voices also don't model real connected speech as well as human speakers.
 
+## Phase 5: Progress analytics ✅ (2026-11-29)
+- `/progress` with Week / Month reports: study time (vs previous period), daily consistency, review recall, listening
+  accuracy; stacked daily study-time chart (legend, per-day tooltip, table view); 7 skill tracks (fluency, listening,
+  pronunciation intelligibility, vocabulary activation, grammar, naturalness, response speed) with 90-day trends and
+  CEFR reference lines, each labeled with its data source, "insufficient data" below 3 measurements; consistency;
+  mistake frequency by category + most frequent; vocabulary mastery distribution, active use, listening by level.
+- Activity colors switched to the validated categorical palette (dataviz validator: CVD ΔE ≥ 11 in light and dark;
+  light-mode contrast relief via legend + table view). Pure aggregations in `src/lib/learning/progress.ts` (tested).
+
 See `docs/HANDOFF.md` for what's next.
 
 ## Next

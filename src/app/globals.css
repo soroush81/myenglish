@@ -27,11 +27,12 @@
   --input: oklch(0.91 0.01 265);
   --ring: oklch(0.52 0.2 272);
 
-  --skill-speaking: oklch(0.55 0.2 272);
-  --skill-listening: oklch(0.6 0.13 200);
-  --skill-shadowing: oklch(0.62 0.16 330);
-  --skill-expressions: oklch(0.66 0.15 60);
-  --skill-recall: oklch(0.6 0.14 155);
+  /* Activity colors: validated categorical palette (dataviz validator: CVD ΔE ≥ 11 light + dark). */
+  --skill-speaking: #257de0;
+  --skill-listening: #f47230;
+  --skill-shadowing: #00b894;
+  --skill-expressions: #f2a600;
+  --skill-recall: #ee7fac;
 }
 
 .dark {
@@ -56,11 +57,11 @@
   --input: oklch(0.3 0.014 265);
   --ring: oklch(0.7 0.16 272);
 
-  --skill-speaking: oklch(0.7 0.16 272);
-  --skill-listening: oklch(0.74 0.11 200);
-  --skill-shadowing: oklch(0.72 0.14 330);
-  --skill-expressions: oklch(0.78 0.13 60);
-  --skill-recall: oklch(0.72 0.13 155);
+  --skill-speaking: #338ced;
+  --skill-listening: #e76624;
+  --skill-shadowing: #00a888;
+  --skill-expressions: #d28e05;
+  --skill-recall: #e24d8b;
 }
 
 @theme inline {

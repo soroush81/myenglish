@@ -19,8 +19,7 @@ check `/api/vocabulary/check`, generic honest practice-time tracking `/api/pract
 ## Remaining (in order)
 - (4C Shadowing done; optional later: Supabase Storage for consented audio replay, better TTS reference voice.)
 - (4D done with AI-written, labeled synthetic dialogues. Optional later: add authentic public-domain/CC audio with attribution, Gemini TTS voices.)
-- **Phase 5 Analytics** (`/progress`): per-skill trends from `skill_assessments` (insufficient-data states), weekly and
-  monthly reports, mistake frequency, retention from `review_schedule`, study time from `daily_progress`.
+- (Phase 5 done: `/progress`.)
 - **Phase 6**: final hardening, full test pass.
 
 ## Conventions
