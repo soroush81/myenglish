@@ -66,3 +66,38 @@ describe("analyzeTranscript", () => {
     await expect(analyzeTranscript("p", "openai")).rejects.toMatchObject({ code: "no_provider" });
   });
 });
+
+import { ApiError } from "@google/genai";
+describe("Gemini text model fallback", () => {
+  it("ranks stable flash models first and skips non-text models", async () => {
+    const { rankTextModels } = await import("@/lib/server/analysis-llm");
+    expect(
+      rankTextModels(["models/gemini-3-flash-preview", "models/gemini-2.5-flash", "models/gemini-2.5-flash-lite", "models/gemini-2.5-pro", "models/gemini-2.5-flash-preview-tts", "models/gemma-3-27b-it"]),
+    ).toEqual(["gemini-2.5-flash", "gemini-2.5-flash-lite", "gemini-2.5-pro", "gemini-3-flash-preview"]);
+  });
+
+  it("moves to the next model when one has no free quota, then remembers the working one", async () => {
+    vi.stubEnv("GEMINI_ANALYSIS_MODEL", "");
+    const list = async function* () {
+      yield { name: "models/gemini-9-flash", supportedActions: ["generateContent"] };
+      yield { name: "models/gemini-9-flash-lite", supportedActions: ["generateContent"] };
+    };
+    geminiList.mockImplementation(async () => list());
+    geminiGenerate.mockImplementation(async ({ model }: { model: string }) => {
+      if (model === "gemini-9-flash") throw new ApiError({ status: 429, message: "RESOURCE_EXHAUSTED quota metric generate_content_free_tier_requests, limit: 0" });
+      return { text: JSON.stringify(valid) };
+    });
+    const r = await analyzeTranscript("p", "gemini");
+    expect(r.model).toBe("gemini-9-flash-lite");
+    geminiGenerate.mockClear();
+    await analyzeTranscript("p", "gemini");
+    expect(geminiGenerate.mock.calls[0][0].model).toBe("gemini-9-flash-lite");
+  });
+
+  it("explains a daily free-tier limit clearly when every model is exhausted", async () => {
+    vi.stubEnv("GEMINI_ANALYSIS_MODEL", "gemini-pinned");
+    openaiConfigured = false;
+    geminiGenerate.mockRejectedValue(new ApiError({ status: 429, message: "Quota exceeded for metric GenerateRequestsPerDayPerProjectPerModel-FreeTier" }));
+    await expect(analyzeTranscript("p", "gemini")).rejects.toMatchObject({ code: "gemini_rate_limited", message: expect.stringContaining("daily free limit") });
+  });
+});

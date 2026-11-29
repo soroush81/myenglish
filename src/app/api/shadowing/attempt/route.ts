@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import { resolveGeminiTextModel } from "@/lib/server/analysis-llm";
+import { AnalysisError, withGeminiTextModel } from "@/lib/server/analysis-llm";
 import { toGeminiJsonSchema } from "@/lib/analysis/json-schema";
 import { describeGeminiError, getGemini } from "@/lib/server/gemini";
 import { jsonError, requireUser } from "@/lib/server/request";
@@ -43,23 +43,24 @@ export async function POST(request: NextRequest) {
   let transcript: string;
   let model: string;
   try {
-    model = await resolveGeminiTextModel(ai);
-    const res = await ai.models.generateContent({
-      model,
-      contents: [
-        {
-          role: "user",
-          parts: [
-            { inlineData: { mimeType: mimeType.split(";")[0], data: Buffer.from(await audio.arrayBuffer()).toString("base64") } },
-            { text: INSTRUCTION },
-          ],
-        },
-      ],
-      config: { responseMimeType: "application/json", responseJsonSchema: toGeminiJsonSchema(z.toJSONSchema(transcriptSchema)), temperature: 0 },
+    const audioData = Buffer.from(await audio.arrayBuffer()).toString("base64");
+    const r = await withGeminiTextModel(ai, async (m) => {
+      const res = await ai.models.generateContent({
+        model: m,
+        contents: [
+          {
+            role: "user",
+            parts: [{ inlineData: { mimeType: mimeType.split(";")[0], data: audioData } }, { text: INSTRUCTION }],
+          },
+        ],
+        config: { responseMimeType: "application/json", responseJsonSchema: toGeminiJsonSchema(z.toJSONSchema(transcriptSchema)), temperature: 0 },
+      });
+      return transcriptSchema.parse(JSON.parse(res.text ?? "{}")).transcript.trim();
     });
-    transcript = transcriptSchema.parse(JSON.parse(res.text ?? "{}")).transcript.trim();
+    transcript = r.result;
+    model = r.model;
   } catch (err) {
-    const e = (err as { code?: string }).code ? (err as { code: string; message: string; status: number }) : describeGeminiError(err);
+    const e = err instanceof AnalysisError ? err : describeGeminiError(err);
     return jsonError(e.status ?? 502, e.code ?? "transcription_failed", e.message ?? "Couldn't transcribe the recording.");
   }
 

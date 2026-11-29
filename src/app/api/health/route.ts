@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isSupabaseConfigured } from "@/lib/env";
+import { resolveGeminiTextModel } from "@/lib/server/analysis-llm";
 import { describeGeminiError, getGemini, listLiveModels, resolveGeminiLiveModel } from "@/lib/server/gemini";
 import { getOpenAI } from "@/lib/server/openai";
 import { requireUser } from "@/lib/server/request";
@@ -51,6 +52,7 @@ export async function GET(request: Request) {
         selected,
         pinned: Boolean(cfg.geminiLiveModel),
         liveCapable: candidates.map((m) => m.name),
+        textModel: await resolveGeminiTextModel(gemini).catch(() => null),
       };
     } catch (e) {
       result.geminiModels = { error: describeGeminiError(e).message };
