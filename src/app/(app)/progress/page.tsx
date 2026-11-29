@@ -81,7 +81,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
               ) : (
                 <div className="flex flex-col gap-2 py-2">
                   <p className="text-sm font-medium">Insufficient data</p>
-                  <Progress value={(t.track.count / t.track.needed) * 100} />
+                  <Progress value={(t.track.count / t.track.needed) * 100} aria-label={`${t.label}: measurements collected`} />
                   <p className="text-xs text-muted-foreground">
                     {t.track.count} of {t.track.needed} measurements · {t.source}
                   </p>
@@ -142,7 +142,7 @@ export default async function ProgressPage({ searchParams }: PageProps<"/progres
             {d.vocabulary.mastery.map((m) => (
               <li key={m.status} className="flex items-center gap-3 text-sm">
                 <span className="w-20 capitalize text-muted-foreground">{m.status}</span>
-                <Progress value={d.vocabulary.total ? (m.count / d.vocabulary.total) * 100 : 0} className="flex-1" />
+                <Progress value={d.vocabulary.total ? (m.count / d.vocabulary.total) * 100 : 0} className="flex-1" aria-label={`${m.status} expressions`} />
                 <span className="w-8 text-right tabular-nums">{m.count}</span>
               </li>
             ))}

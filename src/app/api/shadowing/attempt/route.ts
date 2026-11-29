@@ -3,6 +3,7 @@ import { z } from "zod";
 import { AnalysisError, withGeminiTextModel } from "@/lib/server/analysis-llm";
 import { toGeminiJsonSchema } from "@/lib/analysis/json-schema";
 import { describeGeminiError, getGemini } from "@/lib/server/gemini";
+import { checkAiTextLimit } from "@/lib/server/limits";
 import { jsonError, requireUser } from "@/lib/server/request";
 import { attemptFeedback, compareAttempt } from "@/lib/shadowing/compare";
 import { FEATURES, sentenceById } from "@/lib/shadowing/sentences";
@@ -26,6 +27,8 @@ export async function POST(request: NextRequest) {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   const { supabase, userId } = auth;
+  const aiLimit = await checkAiTextLimit(supabase, userId);
+  if (!aiLimit.ok) return jsonError(429, aiLimit.code, aiLimit.message, aiLimit.retryAfterSeconds ? { "Retry-After": String(aiLimit.retryAfterSeconds) } : undefined);
 
   const ai = getGemini();
   if (!ai) return jsonError(503, "gemini_not_configured", "Shadowing feedback needs GEMINI_API_KEY on the server.");

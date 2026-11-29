@@ -82,3 +82,27 @@ export function estimateLiveCostUsd(seconds: number): number | null {
   if (!Number.isFinite(perMinute) || perMinute <= 0) return null;
   return Math.round((seconds / 60) * perMinute * 10000) / 10000;
 }
+
+const AI_TEXT_OPERATIONS = ["analysis.session", "vocabulary.suggest", "vocabulary.check", "listening.generate", "shadowing.transcribe"];
+
+/**
+ * Per-user cap on AI text calls (analysis, suggestions, checks, listening, transcription), counted from usage_logs
+ * so it holds across serverless instances. Defaults: 60/hour, 400/day (AI_TEXT_PER_HOUR, AI_TEXT_PER_DAY).
+ */
+export async function checkAiTextLimit(supabase: ServerSupabase, userId: string): Promise<LimitResult> {
+  const perHour = Number.parseInt(process.env.AI_TEXT_PER_HOUR ?? "", 10) || 60;
+  const perDay = Number.parseInt(process.env.AI_TEXT_PER_DAY ?? "", 10) || 400;
+  const count = async (ms: number) =>
+    supabase
+      .from("usage_logs")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId)
+      .in("operation", AI_TEXT_OPERATIONS)
+      .gte("created_at", new Date(Date.now() - ms).toISOString());
+  const [hour, day] = await Promise.all([count(3600_000), count(86_400_000)]);
+  if (hour.error || day.error) return { ok: false, code: "limits_unavailable", message: "Couldn't verify usage limits. Please try again." };
+  if ((day.count ?? 0) >= perDay) return { ok: false, code: "ai_daily_limit", message: `Daily limit of ${perDay} AI requests reached. It resets within 24 hours.` };
+  if ((hour.count ?? 0) >= perHour)
+    return { ok: false, code: "ai_rate_limited", message: "You're going fast! Too many AI requests this hour; try again in a few minutes.", retryAfterSeconds: 300 };
+  return { ok: true, maxSessionSeconds: 0 };
+}

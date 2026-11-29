@@ -4,6 +4,7 @@ import { planPersistence } from "@/lib/analysis/plan";
 import { buildAnalysisPrompt } from "@/lib/analysis/prompt";
 import type { AnalyzeResponse, FeedbackReport } from "@/lib/analysis/report";
 import { AnalysisError, analyzeTranscript } from "@/lib/server/analysis-llm";
+import { checkAiTextLimit } from "@/lib/server/limits";
 import { jsonError, requireUser, UUID_RE } from "@/lib/server/request";
 import type { ServerSupabase } from "@/lib/supabase/server";
 import { resolveVoiceProvider } from "@/lib/server-env";
@@ -34,6 +35,8 @@ export async function POST(_request: NextRequest, ctx: RouteContext<"/api/sessio
 
   const existing = await loadFeedback(supabase, id);
   if (existing) return NextResponse.json(existing);
+  const aiLimit = await checkAiTextLimit(supabase, userId);
+  if (!aiLimit.ok) return jsonError(429, aiLimit.code, aiLimit.message, aiLimit.retryAfterSeconds ? { "Retry-After": String(aiLimit.retryAfterSeconds) } : undefined);
   if (session.status !== "completed") return jsonError(409, "not_completed", "This conversation isn't finished yet.");
 
   const { data: turns, error: turnsError } = await supabase

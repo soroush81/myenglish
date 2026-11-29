@@ -2,6 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
 import { buildListeningPrompt, exerciseSchema, LISTENING_SYSTEM, sanitizeExercise, type Level } from "@/lib/listening/exercise";
 import { AnalysisError, generateStructured } from "@/lib/server/analysis-llm";
+import { checkAiTextLimit } from "@/lib/server/limits";
 import { jsonError, requireUser } from "@/lib/server/request";
 import { resolveVoiceProvider } from "@/lib/server-env";
 
@@ -18,6 +19,8 @@ export async function POST(request: NextRequest) {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   const { supabase, userId } = auth;
+  const aiLimit = await checkAiTextLimit(supabase, userId);
+  if (!aiLimit.ok) return jsonError(429, aiLimit.code, aiLimit.message, aiLimit.retryAfterSeconds ? { "Retry-After": String(aiLimit.retryAfterSeconds) } : undefined);
   const parsed = bodySchema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError(400, "bad_request", "Choose a level from 1 to 5.");
   const level = parsed.data.level as Level;

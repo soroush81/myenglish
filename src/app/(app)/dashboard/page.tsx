@@ -147,7 +147,7 @@ function SkillCard({ title, href, progress, color }: { title: string; href: stri
       {progress.status === "insufficient" ? (
         <div className="flex flex-1 flex-col justify-center gap-2">
           <p className="text-sm font-medium">Insufficient data</p>
-          <Progress value={(progress.count / progress.needed) * 100} indicatorClassName={color} />
+          <Progress value={(progress.count / progress.needed) * 100} indicatorClassName={color} aria-label={`${title}: assessments collected`} />
           <p className="text-xs text-muted-foreground">
             {progress.count} of {progress.needed} assessments needed before a score is shown.
           </p>
@@ -158,7 +158,7 @@ function SkillCard({ title, href, progress, color }: { title: string; href: stri
             {progress.latest}
             <span className="text-base font-normal text-muted-foreground">/100</span>
           </p>
-          <Progress value={progress.latest} indicatorClassName={color} />
+          <Progress value={progress.latest} indicatorClassName={color} aria-label={`${title} score`} />
           <p className="text-xs text-muted-foreground">
             {progress.delta === null
               ? `Average of last ${Math.min(progress.count, 5)}: ${progress.average}`

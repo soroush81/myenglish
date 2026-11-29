@@ -152,6 +152,23 @@ browser tests, including the full Gemini flow ending in the rendered feedback re
 - Activity colors switched to the validated categorical palette (dataviz validator: CVD ΔE ≥ 11 in light and dark;
   light-mode contrast relief via legend + table view). Pure aggregations in `src/lib/learning/progress.ts` (tested).
 
+## Phase 6: Hardening + final tests ✅ (2026-11-29)
+- **Security:** every API route requires a signed-in user (health exposes booleans only); `npm audit` reports 0 production
+  vulnerabilities; per-user AI text limits (60/hour, 400/day; `AI_TEXT_PER_HOUR` / `AI_TEXT_PER_DAY`) on analysis,
+  suggestions, usage checks, listening generation and shadowing transcription, on top of the existing voice limits;
+  keys stay server-side (OpenAI SDP exchange, Gemini single-use locked tokens); RLS + explicit grants tested in PGlite.
+- **Resilience:** app error boundary (retry), loading skeleton, 404 page; Gemini text-model fallback on quota errors.
+- **Accessibility:** axe (WCAG 2 A/AA) on 11 pages with empty and populated data, desktop and mobile: no serious/critical
+  violations. Fixed progressbar names and light-mode status-color contrast.
+- **Final test totals:** 115 unit/DB tests; Playwright: 31 (empty account) + 32 (populated account) across desktop,
+  Pixel 7 and the real-WebRTC/WebSocket engine project; typecheck, lint and production build clean.
+
+## Known limitations
+- Listening uses AI-written dialogues with synthetic browser voices (labeled); authentic licensed recordings aren't
+  integrated. Shadowing measures intelligibility via transcription, not phonemes. Saving recordings (with consent) isn't built.
+- Model availability and free-tier quotas depend on the owner's Gemini/OpenAI accounts; `/api/health?check=models` shows them.
+- Dev-only gotcha: the Next dev server can serve stale CSS after token changes; delete `.next` (production builds are fine).
+
 See `docs/HANDOFF.md` for what's next.
 
 ## Next

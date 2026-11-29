@@ -15,6 +15,8 @@ export function Progress({
     <ProgressPrimitive.Root
       className={cn("relative h-2 w-full overflow-hidden rounded-full bg-muted", className)}
       value={v}
+      // Every progressbar needs an accessible name; callers should pass a specific aria-label.
+      aria-label={props["aria-label"] ?? (props["aria-labelledby"] ? undefined : "Progress")}
       {...props}
     >
       <ProgressPrimitive.Indicator

@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { expressionSchema } from "@/lib/analysis/schema";
 import { AnalysisError, generateStructured } from "@/lib/server/analysis-llm";
+import { checkAiTextLimit } from "@/lib/server/limits";
 import { jsonError, requireUser } from "@/lib/server/request";
 import { resolveVoiceProvider } from "@/lib/server-env";
 
@@ -18,6 +19,8 @@ export async function POST() {
   const auth = await requireUser();
   if ("error" in auth) return auth.error;
   const { supabase, userId } = auth;
+  const aiLimit = await checkAiTextLimit(supabase, userId);
+  if (!aiLimit.ok) return jsonError(429, aiLimit.code, aiLimit.message, aiLimit.retryAfterSeconds ? { "Retry-After": String(aiLimit.retryAfterSeconds) } : undefined);
 
   const [{ data: profile }, { data: memory }, { data: vocab }] = await Promise.all([
     supabase.from("profiles").select("persian_support_level, conversation_preferences").eq("id", userId).maybeSingle(),

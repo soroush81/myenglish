@@ -20,7 +20,7 @@ check `/api/vocabulary/check`, generic honest practice-time tracking `/api/pract
 - (4C Shadowing done; optional later: Supabase Storage for consented audio replay, better TTS reference voice.)
 - (4D done with AI-written, labeled synthetic dialogues. Optional later: add authentic public-domain/CC audio with attribution, Gemini TTS voices.)
 - (Phase 5 done: `/progress`.)
-- **Phase 6**: final hardening, full test pass.
+- (Phase 6 done. All planned phases complete; see STATUS.md → Known limitations for possible next steps.)
 
 ## Conventions
 - Next.js 16.4 (`proxy.ts`, not middleware; read `node_modules/next/dist/docs` for new APIs). cacheComponents off.
