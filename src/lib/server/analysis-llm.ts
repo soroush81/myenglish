@@ -97,7 +97,7 @@ async function withOpenAI<T>(schema: ZodType<T>, name: string, system: string, p
 let cachedTextModel: { at: number; name: string } | null = null;
 
 /** Pinned GEMINI_ANALYSIS_MODEL, or the best text model this key can use (flash preferred: fast, generous free tier). */
-async function resolveGeminiTextModel(ai: GoogleGenAI): Promise<string> {
+export async function resolveGeminiTextModel(ai: GoogleGenAI): Promise<string> {
   const pinned = process.env.GEMINI_ANALYSIS_MODEL;
   if (pinned) return pinned.replace(/^models\//, "");
   if (cachedTextModel && Date.now() - cachedTextModel.at < 3600_000) return cachedTextModel.name;

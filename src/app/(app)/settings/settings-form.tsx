@@ -98,7 +98,7 @@ export function SettingsForm({
             <Label htmlFor="audio_retention_consent">Keep my voice recordings</Label>
             <p className="text-sm text-muted-foreground">
               Off by default. When off, only transcripts and learning summaries are saved; your audio is never stored.
-              Turn on to replay your shadowing attempts later. You can turn it off any time.
+              Saving recordings for later replay isn&apos;t built yet, so audio is never stored either way; this records your preference. You can turn it off any time.
             </p>
           </div>
           <Switch id="audio_retention_consent" name="audio_retention_consent" defaultChecked={profile?.audio_retention_consent ?? false} />

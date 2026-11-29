@@ -17,12 +17,8 @@ check `/api/vocabulary/check`, generic honest practice-time tracking `/api/pract
 + `usePracticeTimer`).
 
 ## Remaining (in order)
-- **4C Shadowing** (`/shadowing`): reference sentences per focus feature (american_r, flap_t, th, vowels, stress,
-  intonation, linking, reductions); play reference audio (browser speechSynthesis en-US, labeled synthetic, or Gemini
-  TTS); record with MediaRecorder; transcribe the attempt (Gemini audio understanding via a server route) and compare
-  word-level with the target (`pronunciation_attempts.measured_by = 'transcription_match'`); never claim phoneme scores.
-  When 4C/4D exist, replace the placeholder cards in `src/app/(app)/session/page.tsx`. Store audio only if `profiles.audio_retention_consent` (needs a Supabase Storage bucket + migration).
-- **4D Listening Lab** (`/listening`): 5 levels; only legally usable audio: public-domain/CC sources with attribution,
+- (4C Shadowing done; optional later: Supabase Storage for consented audio replay, better TTS reference voice.)
+- **4D Listening Lab** (`/listening`; also replace the listening placeholder in `src/app/(app)/session/page.tsx`): 5 levels; only legally usable audio: public-domain/CC sources with attribution,
   or AI-generated dialogues clearly labeled `is_synthetic`; replay, 0.75×/0.9× speed, sentence-by-sentence, transcript
   toggle, comprehension questions, diagnose misses as vocabulary vs connected speech vs speed (`listening_exercises`).
 - **Phase 5 Analytics** (`/progress`): per-skill trends from `skill_assessments` (insufficient-data states), weekly and

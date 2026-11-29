@@ -121,6 +121,16 @@ browser tests, including the full Gemini flow ending in the rendered feedback re
 - Daily report (8 parts: practiced, mistakes, expressions, speaking, listening, weak areas, review, tomorrow's topic)
   built only from today's stored records; empty sections say so.
 
+## Phase 4C: Shadowing ✅ (2026-11-29)
+- `/shadowing` (also block 3 of the daily session): 10 General American features (American R, flap T, TH, vowels, word and
+  sentence stress, intonation, rhythm, linking, reductions), 40 original sentences with highlighted focus words and tips.
+- Reference audio = the browser's synthetic en-US voice (labeled; normal + slow). Record with MediaRecorder (max 15 s),
+  replay yourself, then **Check**: `/api/shadowing/attempt` transcribes verbatim with Gemini (audio processed in memory,
+  never stored) and compares word by word in code (LCS alignment, contraction/reduction aware) → % of words understood,
+  substituted/missed words, feature-specific tips; saved to `pronunciation_attempts` (`transcription_match`).
+  Explicitly not a phoneme analysis.
+- Settings text fixed: recording storage isn't built, so audio is never stored either way.
+
 See `docs/HANDOFF.md` for what's next.
 
 ## Next
