@@ -7,7 +7,7 @@ import { checkAiTextLimit } from "@/lib/server/limits";
 import { jsonError, requireUser, UUID_RE } from "@/lib/server/request";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const STYLE: Record<number, string> = {
   1: "Read this conversation between two friends clearly, at a relaxed pace, with natural General American accents:",

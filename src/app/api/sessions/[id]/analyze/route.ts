@@ -11,7 +11,7 @@ import { resolveVoiceProvider } from "@/lib/server-env";
 import { topicById } from "@/lib/voice/topics";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 /**
  * Post-session analysis pipeline (separate from the live conversation):

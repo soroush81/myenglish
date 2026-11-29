@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FEATURES, sentencesFor, type FeatureId } from "@/lib/shadowing/sentences";
 import { normalizeWords } from "@/lib/shadowing/compare";
+import { readJson } from "@/lib/http";
 import { cn, formatDuration } from "@/lib/utils";
 
 type Result = {
@@ -149,8 +150,9 @@ export function ShadowingPractice() {
       fd.append("audio", clip, "attempt");
       fd.append("sentenceId", sentence.id);
       const res = await fetch("/api/shadowing/attempt", { method: "POST", body: fd });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body?.error?.message ?? "Couldn't check the recording.");
+      const { ok, body: parsed, message } = await readJson(res);
+      const body = parsed as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (!ok) throw new Error(message ?? "Couldn't check the recording.");
       setResult(body);
     } catch (e) {
       setError((e as Error).message);

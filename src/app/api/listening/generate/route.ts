@@ -7,7 +7,7 @@ import { jsonError, requireUser } from "@/lib/server/request";
 import { resolveVoiceProvider } from "@/lib/server-env";
 
 export const runtime = "nodejs";
-export const maxDuration = 60;
+export const maxDuration = 120;
 
 const bodySchema = z.object({ level: z.number().int().min(1).max(5) });
 

@@ -7,6 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { LEVELS, type ListeningExercise, type MissType } from "@/lib/listening/exercise";
+import { readJson } from "@/lib/http";
 import { cn, formatDuration } from "@/lib/utils";
 
 type Loaded = { id: string; level: number; exercise: ListeningExercise };
@@ -44,8 +45,9 @@ export function ListeningLab() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ level }),
       });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body?.error?.message ?? "Couldn't create an exercise.");
+      const { ok, body: parsed, message } = await readJson(res);
+      const body = parsed as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (!ok) throw new Error(message ?? "Couldn't create an exercise.");
       setData(body);
     } catch (e) {
       setError((e as Error).message);
@@ -216,8 +218,9 @@ function Exercise({ data, onInteract, onNew, seconds }: { data: Loaded; onIntera
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ answers, reasons, playbackRate: speed, replays, usedTranscript }),
       });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body?.error?.message ?? "Couldn't save your answers.");
+      const { ok, body: parsed, message } = await readJson(res);
+      const body = parsed as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (!ok) throw new Error(message ?? "Couldn't save your answers.");
       setResult(body);
     } catch (e) {
       setError((e as Error).message);

@@ -43,8 +43,8 @@ export function buildListeningPrompt(level: Level, avoidTopics: string[]) {
   const l = LEVELS[level - 1];
   return [
     `Level ${level} (${l.label}): ${l.brief}`,
-    `Length: ${level <= 2 ? "12-16" : "16-24"} lines, about ${level <= 2 ? "1-1.5" : "1.5-2.5"} minutes when spoken.`,
-    "Write 5 questions mixing gist, detail, inference and expression types.",
+    `Length: ${level <= 2 ? "12-16" : "14-20"} lines, about ${level <= 2 ? "1-1.5" : "1.5-2"} minutes when spoken. Keep lines short and natural.`,
+    "Write 4-5 questions mixing gist, detail, inference and expression types.",
     avoidTopics.length ? `Avoid these recently used topics: ${avoidTopics.join("; ")}.` : "",
   ]
     .filter(Boolean)

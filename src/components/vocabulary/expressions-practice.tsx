@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Input } from "@/components/ui/input";
+import { readJson } from "@/lib/http";
 import type { LibraryItem } from "@/lib/data/vocabulary";
 import { formatDuration } from "@/lib/utils";
 
@@ -45,8 +46,9 @@ export function ExpressionsPractice({ items, persianSupport }: { items: LibraryI
     setError(null);
     try {
       const res = await fetch("/api/vocabulary/suggest", { method: "POST" });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body?.error?.message ?? "Couldn't get suggestions.");
+      const { ok, body: parsed, message } = await readJson(res);
+      const body = parsed as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (!ok) throw new Error(message ?? "Couldn't get suggestions.");
       setSuggestions(body.expressions);
     } catch (e) {
       setError((e as Error).message);
@@ -133,8 +135,9 @@ function UseItCard({ item, persianSupport, onInteract }: { item: LibraryItem; pe
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ vocabularyId: item.id, sentence }),
       });
-      const body = await res.json();
-      if (!res.ok) throw new Error(body?.error?.message ?? "Couldn't check that.");
+      const { ok, body: parsed, message } = await readJson(res);
+      const body = parsed as any; // eslint-disable-line @typescript-eslint/no-explicit-any
+      if (!ok) throw new Error(message ?? "Couldn't check that.");
       setVerdict(body);
     } catch (err) {
       setError((err as Error).message);

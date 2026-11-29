@@ -33,3 +33,14 @@ describe("listening exercises", () => {
     expect(exerciseSchema.safeParse(bad).success).toBe(false);
   });
 });
+
+import { readJson } from "@/lib/http";
+describe("readJson", () => {
+  it("turns non-JSON platform errors into clear messages", async () => {
+    const r = await readJson(new Response("An error occurred with your deployment\n\nFUNCTION_INVOCATION_TIMEOUT", { status: 504 }));
+    expect(r).toMatchObject({ ok: false, body: null, message: "That took too long and timed out. Please try again." });
+    const api = await readJson(new Response(JSON.stringify({ error: { message: "Quota" } }), { status: 429 }));
+    expect(api.message).toBe("Quota");
+    expect((await readJson(new Response("{\"id\":1}", { status: 200 }))).ok).toBe(true);
+  });
+});
