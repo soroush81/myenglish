@@ -79,7 +79,31 @@ real response). Browser e2e test of the real engine against a Live-protocol WebS
 transcripts, barge-in, mute, resumption, reconnect, save).
 **Not verified here:** a real conversation with Gemini (needs your key) and free-tier quotas.
 
+## Phase 3: AI coach feedback ✅ (2026-11-29)
+
+**Works and is tested**
+- `POST /api/sessions/:id/analyze`, a separate post-session pipeline that's idempotent per session:
+  1. **Measured metrics** (no AI): learner words/turns, words per turn, longest turn, talk share, lexical variety,
+     median response latency (approximate), fillers, repeated phrases. Analysis is refused below 3 turns / 40 words
+     ("insufficient", never guessed).
+  2. **Structured AI analysis** (zod schema → OpenAI Structured Outputs, or Gemini JSON-schema mode trimmed to the subset the SDK
+     documents; validated, one repair retry). Uses the learner's chosen provider and **falls back** to the other on
+     no-credit/quota/availability errors. Gemini text model auto-selected (or `GEMINI_ANALYSIS_MODEL`).
+  3. Scores: fluency, grammar, vocabulary range, naturalness, coherence, elaboration, each with an evidence rationale.
+     Mistakes: original / corrected / natural American alternative / explanation (+ Persian per support level) /
+     practice exercise, labeled error · unnatural · optional · fine-informally; transcription artifacts and dialect
+     differences are explicitly excluded; pronunciation is not claimed.
+  4. **Persistence plan** (pure, tested): recurring mistakes increment `occurrences` via stable `pattern_key`; new errors and
+     unnatural phrasing plus new expressions get spaced-repetition reviews; correct use of known expressions counts as
+     active use; skill assessments (low/medium confidence only, never high from one conversation); response speed only
+     when measured; long-term memory (recurring mistakes, preferences, recent topics) that Alex reads before the next
+     conversation.
+- Feedback report UI after each conversation and on **History** (list, recurring mistakes, detail with transcript).
+
+**Tests:** 90 unit tests (metrics, plan, prompt, schema subset, provider fallback/repair, PCM, engines, controller, RLS…) and 17
+browser tests, including the full Gemini flow ending in the rendered feedback report.
+**Not verified here:** real analysis output quality (needs your Gemini key on Vercel).
+
 ## Next
-- Phase 3: Alex coach + post-session structured analysis.
 - Phase 4: daily session runner, Listening Lab, Shadowing, vocabulary + spaced repetition.
 - Phase 5: analytics. Phase 6: hardening + full test pass.

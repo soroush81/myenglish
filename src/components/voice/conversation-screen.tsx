@@ -23,6 +23,7 @@ import { SPEAKING_LEVEL } from "@/lib/voice/audio-level";
 import type { Turn } from "@/lib/voice/conversation-model";
 import { MAX_RECONNECT_ATTEMPTS } from "@/lib/voice/conversation-model";
 import { cn, formatDuration } from "@/lib/utils";
+import { SessionFeedback } from "@/components/feedback/session-feedback";
 import { useVoiceConversation, type VoiceMode } from "./use-voice-conversation";
 
 /** mode: the voice provider to use, "demo" for the simulated engine, or null when no provider key is configured. */
@@ -138,6 +139,13 @@ function Conversation({ mode }: { mode: VoiceMode }) {
 
         <TranscriptPanel turns={v.model.turns} />
       </div>
+
+      {v.phase === "ended" && v.summary?.persisted && v.summary.learningSessionId && v.summary.stats.turns > 0 ? (
+        <section aria-labelledby="feedback-heading" className="flex flex-col gap-3">
+          <h2 id="feedback-heading" className="text-xl font-semibold tracking-tight">Alex&apos;s feedback</h2>
+          <SessionFeedback sessionId={v.summary.learningSessionId} />
+        </section>
+      ) : null}
     </div>
   );
 }
@@ -270,11 +278,6 @@ function Summary({ summary, onRestart }: { summary: NonNullable<ReturnType<typeo
         <Stat label="Your turns" value={String(stats.userTurns)} />
         <Stat label="You spoke" value={stats.userShare === null ? "–" : `${Math.round(stats.userShare * 100)}%`} hint={`${stats.userWords} words`} />
       </dl>
-      {!summary.simulated ? (
-        <p className="text-sm text-muted-foreground">
-          Alex&apos;s detailed feedback (mistakes, natural alternatives, expressions) is added in the next build phase.
-        </p>
-      ) : null}
       <div className="flex flex-wrap justify-center gap-3">
         <Button onClick={onRestart}><RotateCcw /> New conversation</Button>
         <Button asChild variant="outline"><Link href="/dashboard">Back to today</Link></Button>

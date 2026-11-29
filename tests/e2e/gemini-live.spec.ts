@@ -1,5 +1,8 @@
 import { expect, test, type WebSocketRoute } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { chooseVoiceProvider, signIn } from "./helpers";
+
+const REPORT = JSON.parse(readFileSync("tests/e2e/fixtures/analysis-report.json", "utf8"));
 
 /**
  * Exercises the real GeminiLiveEngine (Google's official @google/genai web SDK) in the browser.
@@ -35,7 +38,9 @@ test("Gemini engine: token, setup, mic upload, audio + transcripts, barge-in, mu
   });
   const persisted: { url: string; body: Record<string, unknown> }[] = [];
   await page.route("**/api/sessions/*/*", async (route) => {
-    persisted.push({ url: route.request().url(), body: route.request().postDataJSON() });
+    const url = route.request().url();
+    if (url.endsWith("/analyze")) return route.fulfill({ json: REPORT });
+    persisted.push({ url, body: route.request().postDataJSON() });
     await route.fulfill({ json: { saved: 1, recordedSeconds: 3, status: "completed" } });
   });
 
@@ -105,4 +110,14 @@ test("Gemini engine: token, setup, mic upload, audio + transcripts, barge-in, mu
     ["coach", "Where were we?"],
   ]);
   expect(persisted.find((p) => p.url.endsWith("/end"))?.body).toMatchObject({ reason: "user_ended" });
+
+  // The post-session analysis appears automatically.
+  await expect(page.getByRole("heading", { name: "Alex's feedback" })).toBeVisible();
+  await expect(page.getByText("Strong opinions, now stretch your answers a bit longer.")).toBeVisible();
+  await expect(page.getByText("I am agree with you")).toBeVisible();
+  await expect(page.getByText("“Yeah, I'm with you on that”")).toBeVisible();
+  await expect(page.getByText("agree فعل است و با am نمی‌آید.")).toBeVisible();
+  await expect(page.getByText("Expressions to start using")).toBeVisible();
+  await expect(page.getByText("AI estimate · this conversation")).toBeVisible();
+  await expect(page.getByText("Measured", { exact: true })).toBeVisible();
 });

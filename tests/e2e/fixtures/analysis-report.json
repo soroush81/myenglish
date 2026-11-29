@@ -1,0 +1,98 @@
+{
+ "status": "ready",
+ "createdAt": "2026-11-29T20:00:00Z",
+ "report": {
+  "schema_version": 1,
+  "provider": "gemini",
+  "model": "gemini-test-flash",
+  "metrics": {
+   "userTurns": 3,
+   "userWords": 60,
+   "coachWords": 30,
+   "talkShare": 0.67,
+   "avgWordsPerTurn": 20,
+   "longestTurnWords": 25,
+   "lexicalVariety": 0.71,
+   "uniqueWords": 43,
+   "medianResponseLatencyMs": 1400,
+   "latencySamples": 3,
+   "fillers": {},
+   "repeatedPhrases": [
+    {
+     "phrase": "really nice",
+     "count": 3
+    }
+   ]
+  },
+  "analysis": {
+   "summary": "You debated tipping culture and held your position well.",
+   "practiced": [
+    "debate"
+   ],
+   "scores": {
+    "fluency": {
+     "score": 62,
+     "rationale": "Evidence from the transcript."
+    },
+    "grammar_accuracy": {
+     "score": 58,
+     "rationale": "Evidence from the transcript."
+    },
+    "vocabulary_range": {
+     "score": 55,
+     "rationale": "Evidence from the transcript."
+    },
+    "naturalness": {
+     "score": 52,
+     "rationale": "Evidence from the transcript."
+    },
+    "coherence": {
+     "score": 70,
+     "rationale": "Evidence from the transcript."
+    },
+    "elaboration": {
+     "score": 48,
+     "rationale": "Evidence from the transcript."
+    }
+   },
+   "sentence_complexity": "mixed",
+   "mistakes": [
+    {
+     "original": "I am agree with you",
+     "corrected": "I agree with you",
+     "natural_alternative": "Yeah, I'm with you on that",
+     "explanation": "'Agree' is a verb, so it doesn't take 'am'.",
+     "explanation_fa": "agree فعل است و با am نمی‌آید.",
+     "category": "grammar",
+     "severity": "error",
+     "pattern_key": "agree_as_verb",
+     "practice_exercise": "Say three opinions starting with 'I agree that…'."
+    }
+   ],
+   "expressions": [
+    {
+     "expression": "I'm with you on that",
+     "kind": "reaction",
+     "meaning": "I agree with you",
+     "meaning_fa": "با تو موافقم",
+     "example": "I'm with you on that. Tipping is confusing.",
+     "register": "informal",
+     "difficulty": "B2",
+     "used_by_learner": false
+    }
+   ],
+   "repetitive_expressions": [
+    "really nice"
+   ],
+   "strengths": [
+    "Clear opinions"
+   ],
+   "weak_areas": [
+    "Short answers"
+   ],
+   "memory": [],
+   "tomorrow_topic": "Should restaurants include service in prices?",
+   "coach_note": "Strong opinions, now stretch your answers a bit longer."
+  }
+ }
+}

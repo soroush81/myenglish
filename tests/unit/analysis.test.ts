@@ -145,3 +145,10 @@ describe("analysis prompt and schema", () => {
     expect(sessionAnalysisSchema.safeParse({ ...analysis, mistakes: [{ ...analysis.mistakes[0], severity: "bad" }] }).success).toBe(false);
   });
 });
+
+import { overused } from "@/components/feedback/feedback-report";
+describe("overused phrases", () => {
+  it("merges measured and AI-noted repeats without duplicates", () => {
+    expect(overused(["Really nice", "basically", "basically"], [{ phrase: "really nice", count: 3 }])).toEqual(["really nice ×3", "basically"]);
+  });
+});
