@@ -7,9 +7,10 @@ import type { Database } from "@/lib/db/types";
 
 /** Request-scoped Supabase client acting as the signed-in user (RLS applies). */
 export async function createClient() {
+  // Read cookies first: this marks the route as dynamic (per-request), never prerendered.
+  const cookieStore = await cookies();
   const cfg = getPublicSupabaseConfig();
   if (!cfg) throw new Error("Supabase is not configured");
-  const cookieStore = await cookies();
   return createServerClient<Database>(cfg.url, cfg.key, {
     cookies: {
       getAll() {

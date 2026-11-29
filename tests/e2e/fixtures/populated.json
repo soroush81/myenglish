@@ -1,0 +1,248 @@
+{
+ "daily_progress": [
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "progress_date": "2026-11-29",
+   "speaking_seconds": 1200,
+   "listening_seconds": 420,
+   "shadowing_seconds": 0,
+   "expressions_seconds": 0,
+   "recall_seconds": 0,
+   "total_seconds": 1620,
+   "goal_seconds": 3600
+  },
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "progress_date": "2026-11-28",
+   "speaking_seconds": 1200,
+   "listening_seconds": 900,
+   "shadowing_seconds": 600,
+   "expressions_seconds": 0,
+   "recall_seconds": 0,
+   "total_seconds": 2700,
+   "goal_seconds": 3600
+  },
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "progress_date": "2026-11-27",
+   "speaking_seconds": 1200,
+   "listening_seconds": 900,
+   "shadowing_seconds": 0,
+   "expressions_seconds": 0,
+   "recall_seconds": 0,
+   "total_seconds": 2100,
+   "goal_seconds": 3600
+  },
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "progress_date": "2026-11-26",
+   "speaking_seconds": 900,
+   "listening_seconds": 300,
+   "shadowing_seconds": 0,
+   "expressions_seconds": 0,
+   "recall_seconds": 0,
+   "total_seconds": 1200,
+   "goal_seconds": 3600
+  },
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "progress_date": "2026-11-25",
+   "speaking_seconds": 0,
+   "listening_seconds": 0,
+   "shadowing_seconds": 0,
+   "expressions_seconds": 0,
+   "recall_seconds": 0,
+   "total_seconds": 0,
+   "goal_seconds": 3600
+  },
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "progress_date": "2026-11-24",
+   "speaking_seconds": 1200,
+   "listening_seconds": 900,
+   "shadowing_seconds": 600,
+   "expressions_seconds": 0,
+   "recall_seconds": 0,
+   "total_seconds": 2700,
+   "goal_seconds": 3600
+  }
+ ],
+ "skill_assessments": [
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "skill": "speaking_fluency",
+   "score": 68,
+   "confidence": "medium",
+   "assessed_at": "2026-11-29T18:00:00Z"
+  },
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "skill": "speaking_fluency",
+   "score": 66,
+   "confidence": "medium",
+   "assessed_at": "2026-11-28T18:00:00Z"
+  },
+  {
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "skill": "speaking_fluency",
+   "score": 64,
+   "confidence": "medium",
+   "assessed_at": "2026-11-27T18:00:00Z"
+  }
+ ],
+ "mistakes": [
+  {
+   "id": "m1",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "original_text": "I am agree with you.",
+   "corrected_text": "I agree with you.",
+   "severity": "error",
+   "category": "grammar",
+   "occurrences": 3,
+   "last_seen_at": "2026-11-29T18:00:00Z",
+   "resolved_at": null
+  },
+  {
+   "id": "m2",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "original_text": "It depends to the situation.",
+   "corrected_text": "It depends on the situation.",
+   "severity": "error",
+   "category": "grammar",
+   "occurrences": 1,
+   "last_seen_at": "2026-11-28T18:00:00Z",
+   "resolved_at": null
+  },
+  {
+   "id": "m3",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "original_text": "I made a decision to go home early.",
+   "corrected_text": "I decided to head home early.",
+   "severity": "unnatural",
+   "category": "unnatural_phrasing",
+   "occurrences": 1,
+   "last_seen_at": "2026-11-28T17:00:00Z",
+   "resolved_at": null
+  }
+ ],
+ "vocabulary": [
+  {
+   "id": "v0",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-29T10:00:00Z"
+  },
+  {
+   "id": "v1",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-28T10:00:00Z"
+  },
+  {
+   "id": "v2",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-27T10:00:00Z"
+  },
+  {
+   "id": "v3",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-26T10:00:00Z"
+  },
+  {
+   "id": "v4",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-25T10:00:00Z"
+  },
+  {
+   "id": "v5",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-24T10:00:00Z"
+  },
+  {
+   "id": "v6",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-23T10:00:00Z"
+  },
+  {
+   "id": "v7",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-22T10:00:00Z"
+  },
+  {
+   "id": "v8",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-21T10:00:00Z"
+  },
+  {
+   "id": "v9",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-29T10:00:00Z"
+  },
+  {
+   "id": "v10",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-28T10:00:00Z"
+  },
+  {
+   "id": "v11",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-27T10:00:00Z"
+  },
+  {
+   "id": "v12",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-26T10:00:00Z"
+  },
+  {
+   "id": "v13",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "learned_at": "2026-11-25T10:00:00Z"
+  }
+ ],
+ "review_schedule": [
+  {
+   "id": "r0",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-11-28T10:00:00Z"
+  },
+  {
+   "id": "r1",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-11-28T10:00:00Z"
+  },
+  {
+   "id": "r2",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-11-28T10:00:00Z"
+  },
+  {
+   "id": "r3",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-11-28T10:00:00Z"
+  },
+  {
+   "id": "r4",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-12-02T10:00:00Z"
+  },
+  {
+   "id": "r5",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-12-02T10:00:00Z"
+  },
+  {
+   "id": "r6",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-12-02T10:00:00Z"
+  },
+  {
+   "id": "r7",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-12-02T10:00:00Z"
+  },
+  {
+   "id": "r8",
+   "user_id": "11111111-1111-4111-8111-111111111111",
+   "due_at": "2026-12-02T10:00:00Z"
+  }
+ ],
+ "learning_sessions": []
+}
