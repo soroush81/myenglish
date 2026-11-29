@@ -1,10 +1,7 @@
-import { Headphones } from "lucide-react";
-import Link from "next/link";
+import { ListeningLab } from "@/components/listening/listening-lab";
 import { DailyReport } from "@/components/session/daily-report";
 import { DailyRunner } from "@/components/session/daily-runner";
 import { ShadowingPractice } from "@/components/shadowing/shadowing-practice";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { ExpressionsPractice } from "@/components/vocabulary/expressions-practice";
 import { ReviewSession } from "@/components/vocabulary/review-session";
 import { ConversationScreen } from "@/components/voice/conversation-screen";
@@ -43,19 +40,8 @@ export default async function SessionPage({ searchParams }: PageProps<"/session"
     pausable = true;
     content = <ShadowingPractice />;
   } else if (current === "listening") {
-    const Icon = Headphones;
-    content = (
-      <Card className="items-center gap-4 py-10 text-center">
-        <Icon className="size-8 text-muted-foreground" />
-        <p className="font-medium">Listening Lab arrives in the next update</p>
-        <p className="max-w-sm text-sm text-muted-foreground">
-          This block isn&apos;t available yet, so it can&apos;t be completed today. It won&apos;t be marked done; move on to the next block.
-        </p>
-        <Button asChild variant="outline">
-          <Link href="/session?block=shadowing">Go to Shadowing</Link>
-        </Button>
-      </Card>
-    );
+    pausable = true;
+    content = <ListeningLab />;
   } else {
     content = <DailyReport report={daily.report} totalSeconds={daily.totalSeconds} />;
   }

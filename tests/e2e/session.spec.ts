@@ -20,8 +20,9 @@ test("daily session: block stepper, pause/resume, and the 8-part daily report", 
   }
 });
 
-test("blocks that are not built yet are never marked complete", async ({ page }) => {
+test("every block opens its real activity inside the session", async ({ page }) => {
   await signIn(page, "/session?block=listening");
-  await expect(page.getByText("Listening Lab arrives in the next update")).toBeVisible();
-  await expect(page.getByText("It won't be marked done", { exact: false })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Start exercise" })).toBeVisible();
+  await page.getByRole("list", { name: "Session blocks" }).getByRole("link", { name: /Shadowing/ }).click();
+  await expect(page.getByRole("button", { name: "Record yourself" })).toBeVisible();
 });

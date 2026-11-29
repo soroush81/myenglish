@@ -131,6 +131,18 @@ browser tests, including the full Gemini flow ending in the rendered feedback re
   Explicitly not a phoneme analysis.
 - Settings text fixed: recording storage isn't built, so audio is never stored either way.
 
+## Phase 4D: Listening Lab ✅ (2026-11-29)
+- `/listening` (also block 2 of the daily session): 5 levels (clear → natural speed → fast informal with reductions →
+  3 speakers → interview/podcast/debate/humor). Each exercise is an **original AI-written dialogue** read by the browser's
+  synthetic voices (distinct voice per speaker), stored with `is_synthetic = true` and that attribution, and labeled
+  "AI-written · synthetic voices" in the UI. No third-party or "authentic" recordings are claimed.
+- Play all or line by line (sentence mode), 0.75×/0.9×/1× speed, replay count, transcript hidden by default (use is
+  recorded), 4–6 comprehension questions (gist/detail/inference/expression), answer-line replay, the learner's own
+  diagnosis per miss (vocabulary / connected speech / speed), server-side scoring, low-confidence listening assessment,
+  listening-difficulty memory, save expressions to the library.
+- **Limitation:** authentic, licensed American audio (public-domain/CC with attribution) isn't integrated yet; the
+  synthetic voices also don't model real connected speech as well as human speakers.
+
 See `docs/HANDOFF.md` for what's next.
 
 ## Next

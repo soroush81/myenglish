@@ -1,0 +1,116 @@
+{
+ "id": "77777777-7777-4777-8777-777777777777",
+ "level": 3,
+ "exercise": {
+  "title": "Weekend plans gone sideways",
+  "scenario": "Two friends talk about a canceled camping trip.",
+  "speakers": [
+   {
+    "name": "Maya",
+    "description": "organized"
+   },
+   {
+    "name": "Jordan",
+    "description": "laid-back"
+   }
+  ],
+  "lines": [
+   {
+    "speaker": "Maya",
+    "text": "So are we still doing the camping thing this weekend?"
+   },
+   {
+    "speaker": "Jordan",
+    "text": "Honestly? I kinda bailed. It's supposed to pour all Saturday."
+   },
+   {
+    "speaker": "Maya",
+    "text": "Ugh, seriously? I already bought the marshmallows."
+   },
+   {
+    "speaker": "Jordan",
+    "text": "We could do a movie night instead. Same snacks, zero rain."
+   },
+   {
+    "speaker": "Maya",
+    "text": "Line 4"
+   },
+   {
+    "speaker": "Maya",
+    "text": "Line 5"
+   },
+   {
+    "speaker": "Maya",
+    "text": "Line 6"
+   },
+   {
+    "speaker": "Maya",
+    "text": "Line 7"
+   },
+   {
+    "speaker": "Maya",
+    "text": "Line 8"
+   },
+   {
+    "speaker": "Maya",
+    "text": "Line 9"
+   }
+  ],
+  "questions": [
+   {
+    "question": "Why did Jordan cancel?",
+    "options": [
+     "He's sick",
+     "Rain is expected",
+     "No tent",
+     "Work"
+    ],
+    "answer_index": 1,
+    "type": "detail",
+    "line_index": 1
+   },
+   {
+    "question": "How does Maya feel?",
+    "options": [
+     "Relieved",
+     "Annoyed",
+     "Excited",
+     "Confused"
+    ],
+    "answer_index": 1,
+    "type": "inference",
+    "line_index": 2
+   },
+   {
+    "question": "What does 'bailed' mean?",
+    "options": [
+     "Backed out",
+     "Paid",
+     "Arrived",
+     "Packed"
+    ],
+    "answer_index": 0,
+    "type": "expression",
+    "line_index": 1
+   },
+   {
+    "question": "What does Jordan suggest?",
+    "options": [
+     "Go anyway",
+     "A movie night",
+     "Shopping",
+     "Sleep"
+    ],
+    "answer_index": 1,
+    "type": "gist",
+    "line_index": 3
+   }
+  ],
+  "vocabulary": [
+   {
+    "expression": "bail",
+    "meaning": "to back out of a plan"
+   }
+  ]
+ }
+}

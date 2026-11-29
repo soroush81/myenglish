@@ -10,7 +10,7 @@ Read this, `docs/STATUS.md` and `docs/IMPLEMENTATION_PLAN.md` first. Live site: 
   The owner chose **Gemini** in Settings, so voice and analysis run on Gemini; OpenAI is only a fallback.
 
 ## Done
-Phases 1–3 + Gemini provider + **Phase 4A** + **Phase 4B** (daily runner `/session` + daily report; progress aggregates
+Phases 1–3 + Gemini provider + **Phase 4 (A–D)**: 4C shadowing `/shadowing`, 4D listening `/listening`; **Phase 4B** (daily runner `/session` + daily report; progress aggregates
 per-activity sessions, so no `daily`-kind rows are created; `session_activities` is unused) (vocabulary library, SM-2 spaced repetition `src/lib/learning/srs.ts`, review
 API `/api/reviews/:id`, active-recall review UI, Expressions tab with AI suggestions `/api/vocabulary/suggest` and AI usage
 check `/api/vocabulary/check`, generic honest practice-time tracking `/api/practice/start` + `/api/practice/:id/progress`
@@ -18,9 +18,7 @@ check `/api/vocabulary/check`, generic honest practice-time tracking `/api/pract
 
 ## Remaining (in order)
 - (4C Shadowing done; optional later: Supabase Storage for consented audio replay, better TTS reference voice.)
-- **4D Listening Lab** (`/listening`; also replace the listening placeholder in `src/app/(app)/session/page.tsx`): 5 levels; only legally usable audio: public-domain/CC sources with attribution,
-  or AI-generated dialogues clearly labeled `is_synthetic`; replay, 0.75×/0.9× speed, sentence-by-sentence, transcript
-  toggle, comprehension questions, diagnose misses as vocabulary vs connected speech vs speed (`listening_exercises`).
+- (4D done with AI-written, labeled synthetic dialogues. Optional later: add authentic public-domain/CC audio with attribution, Gemini TTS voices.)
 - **Phase 5 Analytics** (`/progress`): per-skill trends from `skill_assessments` (insufficient-data states), weekly and
   monthly reports, mistake frequency, retention from `review_schedule`, study time from `daily_progress`.
 - **Phase 6**: final hardening, full test pass.
