@@ -118,12 +118,30 @@ describe("row level security", () => {
     await expect(asUser(db, ALICE, () => db.query("update vocabulary set user_id = $1", [BOB]))).rejects.toThrow();
   });
 
-  it("keeps usage logs append-only for users", async () => {
-    const res = await asUser(db, ALICE, async () => {
-      await db.query("insert into usage_logs (user_id, provider, operation) values ($1, 'openai', 'live.session')", [ALICE]);
-      const d = await db.query("delete from usage_logs");
-      return d.affectedRows;
+  it("lets users append usage logs", async () => {
+    const n = await asUser(db, ALICE, async () => {
+      await db.query("insert into usage_logs (user_id, provider, operation) values ($1, 'openai', 'live.session.create')", [ALICE]);
+      return (await db.query("select * from usage_logs")).rows.length;
     });
-    expect(res).toBe(0);
+    expect(n).toBe(1);
+  });
+});
+
+describe("table privileges (newer Supabase projects grant nothing automatically)", () => {
+  it("lets signed-in users use every table through explicit grants", async () => {
+    const n = await asUser(db, ALICE, async () => {
+      for (const t of USER_TABLES) await db.query(`select 1 from ${t} limit 1`);
+      return (await db.query("select record_practice_time($1, 'speaking', 0) as v", [aliceSession])).rows.length;
+    });
+    expect(n).toBe(1);
+  });
+
+  it("denies usage log edits at the privilege level, not just by RLS", async () => {
+    await expect(asUser(db, ALICE, () => db.query("update usage_logs set status = 'ok'"))).rejects.toThrow(/permission denied/);
+    await expect(asUser(db, ALICE, () => db.query("delete from usage_logs"))).rejects.toThrow(/permission denied/);
+  });
+
+  it("does not let users delete their profile row", async () => {
+    await expect(asUser(db, ALICE, () => db.query("delete from profiles"))).rejects.toThrow(/permission denied/);
   });
 });

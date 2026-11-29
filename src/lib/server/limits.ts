@@ -39,8 +39,19 @@ export async function checkVoiceLimits(supabase: ServerSupabase, userId: string)
       .gte("created_at", dayStart)
       .not("voice_provider", "is", null),
   ]);
-  if (burst.error || today.error || minutes.error) {
-    return { ok: false, code: "limits_unavailable", message: "Couldn't verify usage limits. Please try again." };
+  const dbError = burst.error ?? today.error ?? minutes.error;
+  if (dbError) {
+    console.error("[limits] query failed", { code: dbError.code, message: dbError.message });
+    return {
+      ok: false,
+      code: "limits_unavailable",
+      message:
+        dbError.code === "42501" || /permission denied/i.test(dbError.message)
+          ? "Database permissions are missing. Run supabase/migrations/20261129000003_grants.sql in the Supabase SQL editor."
+          : dbError.code === "42P01" || dbError.code === "PGRST205"
+            ? "A database table is missing. Run all files in supabase/migrations in order."
+            : `Couldn't verify usage limits (database error ${dbError.code ?? "unknown"}).`,
+    };
   }
 
   if ((burst.count ?? 0) >= 4) {

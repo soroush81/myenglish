@@ -73,7 +73,11 @@ export async function getDashboardData() {
   const assessments = (assessmentsRes.data ?? []) as Pick<SkillAssessment, "skill" | "score" | "assessed_at" | "confidence">[];
 
   return {
-    loadError: firstError ? "Some of your data couldn't be loaded. Check the Supabase connection and migrations." : null,
+    loadError: firstError
+      ? firstError.code === "42501" || /permission denied/i.test(firstError.message)
+        ? "Database permissions are missing. Run supabase/migrations/20261129000003_grants.sql in Supabase."
+        : `Some of your data couldn't be loaded (database error ${firstError.code ?? "unknown"}). Check that all migrations ran.`
+      : null,
     displayName: profile?.display_name ?? null,
     persianSupport: profile?.persian_support_level ?? 2,
     today,
