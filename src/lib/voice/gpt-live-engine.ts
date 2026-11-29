@@ -90,6 +90,12 @@ export class GptLiveEngine implements VoiceEngine {
     });
     conn.onConnectionEvent((event) => {
       if (event.type === "closed" && !this.closing) {
+        // Finalize any half-delivered transcript before reporting the drop.
+        try {
+          this.grouper?.close();
+        } catch {
+          /* already closed */
+        }
         this.emitClosed(event.reason === "local" ? "local" : "connection_lost");
       } else if (event.type === "error" && event.fatal && !this.closing) {
         this.emit({ type: "error", code: event.error.code, message: "The voice connection failed.", fatal: true });

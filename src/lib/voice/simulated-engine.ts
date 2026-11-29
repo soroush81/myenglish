@@ -1,6 +1,6 @@
 "use client";
 
-import { EngineEmitter, type ConnectOptions, type ConnectResult, type VoiceEngine, type VoiceEngineEvent } from "./engine";
+import { EngineEmitter, type ConnectResult, type VoiceEngine, type VoiceEngineEvent } from "./engine";
 
 /**
  * SIMULATED demo engine. No AI is involved: Alex's lines are scripted and spoken with the browser's
@@ -54,7 +54,7 @@ export class SimulatedEngine implements VoiceEngine {
     return this.emitter.subscribe(listener);
   }
 
-  async connect(_options: ConnectOptions): Promise<ConnectResult> {
+  async connect(): Promise<ConnectResult> {
     this.t0 = performance.now();
     this.startRecognition();
     setTimeout(() => this.coachTurn(), 600);

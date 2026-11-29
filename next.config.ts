@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
   // Suspense boilerplate here. Classic dynamic rendering is the simpler, correct default.
   cacheComponents: false,
   poweredByHeader: false,
+  // Lets e2e tests run two dev servers side by side (one with a placeholder OpenAI key).
+  distDir: process.env.NEXT_DIST_DIR || ".next",
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

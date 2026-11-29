@@ -44,7 +44,8 @@ export async function updateSession(request: NextRequest) {
     }
     const url = request.nextUrl.clone();
     url.pathname = "/login";
-    url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(pathname)}`;
+    const next = `${pathname}${request.nextUrl.search}`;
+    url.search = pathname === "/" ? "" : `?next=${encodeURIComponent(next)}`;
     return NextResponse.redirect(url);
   }
   if (signedIn && pathname === "/login") {

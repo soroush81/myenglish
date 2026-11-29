@@ -1,13 +1,5 @@
-import { expect, test, type Page } from "@playwright/test";
-
-async function signIn(page: Page) {
-  await page.goto("/dashboard");
-  await expect(page).toHaveURL(/\/login/);
-  await page.getByLabel("Email").fill("learner@example.test");
-  await page.getByLabel("Password").fill("correct-horse-battery");
-  await page.getByRole("button", { name: "Sign in" }).click();
-  await expect(page).toHaveURL(/\/dashboard/);
-}
+import { expect, test } from "@playwright/test";
+import { signIn } from "./helpers";
 
 test("redirects to login, signs in, and shows today's session", async ({ page }) => {
   await signIn(page);
@@ -33,7 +25,7 @@ test("has no horizontal overflow and every section is reachable", async ({ page,
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
   for (const [path, heading] of [
-    ["/speaking", "Speaking with Alex"], ["/listening", "Listening Lab"], ["/shadowing", "Shadowing"],
+    ["/listening", "Listening Lab"], ["/shadowing", "Shadowing"],
     ["/vocabulary", "Expression library"], ["/progress", "Progress"], ["/history", "History"],
     ["/session", "Daily session"], ["/settings", "Settings"],
   ]) {

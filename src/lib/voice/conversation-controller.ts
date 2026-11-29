@@ -1,6 +1,7 @@
 import {
   applySegment,
   emptyModel,
+  finalizeOpenTurns,
   historyForReconnect,
   MAX_RECONNECT_ATTEMPTS,
   reconnectDelayMs,
@@ -95,10 +96,11 @@ export class ConversationController {
     this.d = {
       isOnline: () => (typeof navigator === "undefined" ? true : navigator.onLine),
       now: () => Date.now(),
-      setTimer: setTimeout,
-      clearTimer: clearTimeout,
-      setTicker: setInterval,
-      clearTicker: clearInterval,
+      // Wrapped: browsers throw "Illegal invocation" if timers are called as methods of another object.
+      setTimer: ((fn: () => void, ms?: number) => setTimeout(fn, ms)) as typeof setTimeout,
+      clearTimer: ((id?: ReturnType<typeof setTimeout>) => clearTimeout(id)) as typeof clearTimeout,
+      setTicker: ((fn: () => void, ms?: number) => setInterval(fn, ms)) as typeof setInterval,
+      clearTicker: ((id?: ReturnType<typeof setInterval>) => clearInterval(id)) as typeof clearInterval,
       ...deps,
     };
     this.state = {
@@ -164,6 +166,7 @@ export class ConversationController {
     this.stopTicker();
     await this.engine?.close().catch(() => {});
     this.releaseMedia();
+    this.set({ model: finalizeOpenTurns(this.state.model) });
     await this.flush();
 
     let recordedSeconds: number | null = null;
@@ -211,14 +214,20 @@ export class ConversationController {
     this.set({ online });
   }
 
+  /** Called when the owning component mounts (supports React StrictMode's mount → unmount → mount). */
+  revive() {
+    this.disposed = false;
+  }
+
+  /** Stop everything owned by this conversation (component unmount). Store subscriptions are left to React. */
   dispose() {
     this.disposed = true;
     this.stopTicker();
     if (this.flushTimer) this.d.clearTimer(this.flushTimer);
+    if (["connecting", "live", "reconnecting"].includes(this.state.phase)) this.onPageHide();
     void this.engine?.close().catch(() => {});
     this.unsubscribeEngine?.();
     this.releaseMedia();
-    this.listeners.clear();
   }
 
   // ── internals ──
@@ -296,7 +305,14 @@ export class ConversationController {
       await this.end("connection_lost");
       return;
     }
-    this.set({ phase: "reconnecting", reconnectAttempt: attempt + 1, coachSpeaking: false, coachLevel: 0 });
+    this.set({
+      phase: "reconnecting",
+      reconnectAttempt: attempt + 1,
+      coachSpeaking: false,
+      coachLevel: 0,
+      model: finalizeOpenTurns(this.state.model),
+    });
+    void this.flush();
     this.stopCoachMeter?.();
     this.detachAudio?.();
     await new Promise((r) => this.d.setTimer(r, reconnectDelayMs(attempt)));

@@ -27,8 +27,40 @@ an empty and a populated account; checks sign-in, dashboard, empty states, navig
 **Not verified here:** a live Supabase project and live OpenAI calls. The build environment's network blocks
 supabase.com and api.openai.com, so e2e tests run against a local mock of Supabase's HTTP API.
 
+## Phase 2: Live voice ✅ (2026-11-29)
+
+**Works and is tested**
+- `POST /api/voice/session`: authenticated GPT-Live WebRTC session creation (`POST /v1/live/sessions`). The server
+  exchanges the SDP, so `OPENAI_API_KEY` never reaches the browser. Returns the SDP answer plus session id, topic and
+  time allowance. The browser's data channel is restricted to `mute` / `unmute` / `close`, so it can't rewrite
+  Alex's instructions.
+- Alex's voice instructions (personality, turn length, recasts instead of over-correction, Persian support level,
+  topic rotation across 25 scenarios, long-term memory from `learning_memory` + recurring `mistakes`).
+- Voice engine abstraction (`src/lib/voice/engine.ts`): `GptLiveEngine` (OpenAI's official `openai/live/webrtc`
+  helper + `TranscriptGrouper`) and a clearly labeled `SimulatedEngine` demo (scripted, browser TTS/STT, nothing saved).
+- Conversation controller: mic permission (clear errors for denied / missing / busy / insecure), connecting / live /
+  reconnecting / ending states, real audio-level indicators for "you're speaking" and "Alex is speaking", mute (track
+  disabled + Live mute event), barge-in (native to GPT-Live), automatic reconnect (3 attempts, backoff, waits for the
+  network, restores the conversation as text history), session time limit with a 1-minute warning, offline banner.
+- Transcript: live, collapsible, scrolls inside its own panel; turns are saved to `conversation_turns` in batches, with
+  response latency computed server-side. Turns half-finished when the connection drops are still saved.
+- `POST /api/sessions/:id/end`: records practice time through `record_practice_time()` (capped at real elapsed time, so it
+  can't be inflated), marks the session completed, and logs usage (provider-reported seconds; cost only if
+  `OPENAI_LIVE_USD_PER_MINUTE` is set). Closing the tab saves via `sendBeacon`.
+- Limits (from the database, so they work across serverless instances): 4 connects per 2 minutes, daily sessions,
+  daily minutes, daily cost.
+- `GET /api/health` (+ `?check=models` when signed in): checks the configured model names against the API key.
+
+**Tests:** 58 unit + database tests, and 16 Playwright e2e tests, including **real WebRTC tests of the GPT-Live
+engine**: a second in-browser peer plays the OpenAI server (SDP answer, audio track, Live events on the data channel)
+to verify connecting, transcripts, mute events, graceful close with usage, and reconnecting with restored history.
+
+**Not verified here (needs your key):** an actual call to OpenAI's `/v1/live/sessions` and GPT-Live's real voice
+behavior. OpenAI's hosts are blocked in this build environment.
+
+**New migration:** apply `supabase/migrations/20261129000002_practice_time.sql`.
+
 ## Next
-- Phase 2: live voice (GPT-Live WebRTC, `/api/voice/session`, engine abstraction, simulated demo mode, transcript persistence).
 - Phase 3: Alex coach + post-session structured analysis.
 - Phase 4: daily session runner, Listening Lab, Shadowing, vocabulary + spaced repetition.
 - Phase 5: analytics. Phase 6: hardening + full test pass.

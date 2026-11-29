@@ -52,6 +52,16 @@ export function applySegment(model: ConversationModel, epoch: number, offsetMs: 
   return { turns, nextIndex };
 }
 
+/** Finalize turns still open (e.g. the connection dropped mid-sentence) so they are kept and saved. */
+export function finalizeOpenTurns(model: ConversationModel): ConversationModel {
+  if (!model.turns.some((t) => !t.final)) return model;
+  let nextIndex = model.nextIndex;
+  const turns = model.turns
+    .filter((t) => t.final || t.text)
+    .map((t) => (t.final ? t : { ...t, final: true, index: nextIndex++ }));
+  return { turns, nextIndex };
+}
+
 /** Final turns not yet persisted, in index order. */
 export function unsavedTurns(model: ConversationModel, savedKeys: ReadonlySet<string>): (Turn & { index: number })[] {
   return model.turns

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applySegment,
   emptyModel,
+  finalizeOpenTurns,
   historyForReconnect,
   reconnectDelayMs,
   transcriptStats,
@@ -66,5 +67,14 @@ describe("conversation model", () => {
 
   it("backs off between reconnect attempts", () => {
     expect([0, 1, 2, 3].map(reconnectDelayMs)).toEqual([1000, 2000, 4000, 4000]);
+  });
+
+  it("finalizes open turns after a dropped connection", () => {
+    let m = applySegment(emptyModel, 0, 0, seg("1", "coach", "Done.", true));
+    m = applySegment(m, 0, 0, seg("2", "coach", "Half a sent", false));
+    m = applySegment(m, 0, 0, seg("3", "user", "", false));
+    const f = finalizeOpenTurns(m);
+    expect(f.turns.map((t) => [t.text, t.final, t.index])).toEqual([["Done.", true, 0], ["Half a sent", true, 1]]);
+    expect(finalizeOpenTurns(f)).toBe(f);
   });
 });
