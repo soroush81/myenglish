@@ -113,3 +113,16 @@ describe("Alex coach", () => {
     expect(TOPICS.map((t) => t.id)).toContain(pickTopic(TOPICS.map((t) => t.id), 0.99).id);
   });
 });
+
+import { normalizeSupabaseUrl } from "@/lib/env";
+describe("normalizeSupabaseUrl", () => {
+  it("reduces dashboard URL variants to the project origin", () => {
+    const o = "https://abcd.supabase.co";
+    for (const v of [o, `${o}/`, `${o}/rest/v1`, `${o}/rest/v1/`, `${o}/auth/v1`, ` ${o} `, "abcd.supabase.co"]) {
+      expect(normalizeSupabaseUrl(v)).toBe(o);
+    }
+    expect(normalizeSupabaseUrl("http://localhost:54321")).toBe("http://localhost:54321");
+    expect(normalizeSupabaseUrl("")).toBeNull();
+    expect(normalizeSupabaseUrl(undefined)).toBeNull();
+  });
+});
