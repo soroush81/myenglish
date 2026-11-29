@@ -100,7 +100,11 @@
    "category": "grammar",
    "occurrences": 3,
    "last_seen_at": "2026-11-29T18:00:00Z",
-   "resolved_at": null
+   "resolved_at": null,
+   "natural_alternative": "Yeah, I'm with you.",
+   "explanation": "'Agree' is a verb.",
+   "explanation_fa": null,
+   "pattern_key": "m1"
   },
   {
    "id": "m2",
@@ -111,7 +115,11 @@
    "category": "grammar",
    "occurrences": 1,
    "last_seen_at": "2026-11-28T18:00:00Z",
-   "resolved_at": null
+   "resolved_at": null,
+   "natural_alternative": null,
+   "explanation": "x",
+   "explanation_fa": null,
+   "pattern_key": "m2"
   },
   {
    "id": "m3",
@@ -122,126 +130,331 @@
    "category": "unnatural_phrasing",
    "occurrences": 1,
    "last_seen_at": "2026-11-28T17:00:00Z",
-   "resolved_at": null
+   "resolved_at": null,
+   "natural_alternative": null,
+   "explanation": "x",
+   "explanation_fa": null,
+   "pattern_key": "m3"
   }
  ],
  "vocabulary": [
   {
    "id": "v0",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-29T10:00:00Z"
+   "learned_at": "2026-11-20T10:00:00Z",
+   "expression": "I'm with you on that",
+   "kind": "reaction",
+   "meaning": "I agree with you",
+   "meaning_fa": null,
+   "example": "I'm with you on that, tipping is confusing.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "new",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v1",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-28T10:00:00Z"
+   "learned_at": "2026-11-21T10:00:00Z",
+   "expression": "hit the ground running",
+   "kind": "idiom",
+   "meaning": "start something quickly and successfully",
+   "meaning_fa": null,
+   "example": "She hit the ground running at her new job.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "learning",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v2",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-27T10:00:00Z"
+   "learned_at": "2026-11-22T10:00:00Z",
+   "expression": "sample expression 0",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v3",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-26T10:00:00Z"
+   "learned_at": "2026-11-23T10:00:00Z",
+   "expression": "sample expression 1",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v4",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-25T10:00:00Z"
+   "learned_at": "2026-11-24T10:00:00Z",
+   "expression": "sample expression 2",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v5",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-24T10:00:00Z"
+   "learned_at": "2026-11-25T10:00:00Z",
+   "expression": "sample expression 3",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v6",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-23T10:00:00Z"
+   "learned_at": "2026-11-26T10:00:00Z",
+   "expression": "sample expression 4",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v7",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-22T10:00:00Z"
+   "learned_at": "2026-11-27T10:00:00Z",
+   "expression": "sample expression 5",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v8",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-21T10:00:00Z"
+   "learned_at": "2026-11-28T10:00:00Z",
+   "expression": "sample expression 6",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v9",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-29T10:00:00Z"
+   "learned_at": "2026-11-20T10:00:00Z",
+   "expression": "sample expression 7",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v10",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-28T10:00:00Z"
+   "learned_at": "2026-11-21T10:00:00Z",
+   "expression": "sample expression 8",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v11",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-27T10:00:00Z"
+   "learned_at": "2026-11-22T10:00:00Z",
+   "expression": "sample expression 9",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v12",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-26T10:00:00Z"
+   "learned_at": "2026-11-23T10:00:00Z",
+   "expression": "sample expression 10",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   },
   {
    "id": "v13",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "learned_at": "2026-11-25T10:00:00Z"
+   "learned_at": "2026-11-24T10:00:00Z",
+   "expression": "sample expression 11",
+   "kind": "collocation",
+   "meaning": "sample meaning",
+   "meaning_fa": null,
+   "example": "Sample.",
+   "context": "Debate",
+   "register": "informal",
+   "difficulty": "B2",
+   "source": "conversation",
+   "mastery_status": "reviewing",
+   "active_use_count": 0,
+   "failed_use_count": 0
   }
  ],
  "review_schedule": [
   {
    "id": "r0",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-11-28T10:00:00Z"
+   "vocabulary_id": "v0",
+   "mistake_id": null,
+   "due_at": "2026-11-28T10:00:00Z",
+   "lapses": 0,
+   "ease_factor": 2.5,
+   "interval_days": 0,
+   "repetitions": 0
   },
   {
    "id": "r1",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-11-28T10:00:00Z"
+   "vocabulary_id": null,
+   "mistake_id": "m1",
+   "due_at": "2026-11-28T09:00:00Z",
+   "lapses": 1,
+   "ease_factor": 2.3,
+   "interval_days": 0,
+   "repetitions": 0
   },
   {
    "id": "r2",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-11-28T10:00:00Z"
+   "vocabulary_id": "v2",
+   "mistake_id": null,
+   "due_at": "2026-12-02T10:00:00Z",
+   "lapses": 0
   },
   {
    "id": "r3",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-11-28T10:00:00Z"
+   "vocabulary_id": "v3",
+   "mistake_id": null,
+   "due_at": "2026-12-02T10:00:00Z",
+   "lapses": 0
   },
   {
    "id": "r4",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-12-02T10:00:00Z"
+   "vocabulary_id": "v4",
+   "mistake_id": null,
+   "due_at": "2026-12-02T10:00:00Z",
+   "lapses": 0
   },
   {
    "id": "r5",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-12-02T10:00:00Z"
+   "vocabulary_id": "v5",
+   "mistake_id": null,
+   "due_at": "2026-12-02T10:00:00Z",
+   "lapses": 0
   },
   {
    "id": "r6",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-12-02T10:00:00Z"
+   "vocabulary_id": "v6",
+   "mistake_id": null,
+   "due_at": "2026-12-02T10:00:00Z",
+   "lapses": 0
   },
   {
    "id": "r7",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-12-02T10:00:00Z"
+   "vocabulary_id": "v7",
+   "mistake_id": null,
+   "due_at": "2026-12-02T10:00:00Z",
+   "lapses": 0
   },
   {
    "id": "r8",
    "user_id": "11111111-1111-4111-8111-111111111111",
-   "due_at": "2026-12-02T10:00:00Z"
+   "vocabulary_id": "v8",
+   "mistake_id": null,
+   "due_at": "2026-12-02T10:00:00Z",
+   "lapses": 0
   }
  ],
  "learning_sessions": []

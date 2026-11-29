@@ -2,6 +2,7 @@
 // It is never used by the app at runtime. Data comes from a fixture file (MOCK_FIXTURE) or is empty.
 import { createServer } from "node:http";
 import { readFileSync } from "node:fs";
+import crypto from "node:crypto";
 
 const PORT = Number(process.env.MOCK_SUPABASE_PORT ?? 54329);
 const USER_ID = "11111111-1111-4111-8111-111111111111";
@@ -63,6 +64,22 @@ createServer(async (req, res) => {
       const headers = { "content-range": rows.length ? `0-${rows.length - 1}/${rows.length}` : `*/0` };
       if (req.method === "HEAD") return send(200, undefined, headers);
       return send(200, rows, headers);
+    }
+    if (req.method === "POST") {
+      // Inserts (single object or array); assign ids and default timestamps like Postgres would.
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const body = JSON.parse(Buffer.concat(chunks).toString() || "[]");
+      const list = (Array.isArray(body) ? body : [body]).map((r) => ({ id: crypto.randomUUID(), created_at: new Date().toISOString(), learned_at: new Date().toISOString(), mastery_status: "new", active_use_count: 0, failed_use_count: 0, ...r }));
+      (tables[m[1]] ??= []).push(...list);
+      if ((req.headers.accept ?? "").includes("vnd.pgrst.object")) return send(201, list[0]);
+      return send(201, list);
+    }
+    if (req.method === "DELETE") {
+      const all = tables[m[1]] ?? [];
+      const gone = new Set(rows);
+      tables[m[1]] = all.filter((r) => !gone.has(r));
+      return send(204, undefined, { "content-range": `*/${rows.length}` });
     }
     if (req.method === "PATCH") {
       // Apply updates in memory so flows like Settings → save → reload can be tested.

@@ -3,16 +3,16 @@ import "server-only";
 import type { GoogleGenAI } from "@google/genai";
 import OpenAI from "openai";
 import { zodTextFormat } from "openai/helpers/zod";
-import { z } from "zod";
+import { z, type ZodType } from "zod";
 import { toGeminiJsonSchema } from "@/lib/analysis/json-schema";
 import { ANALYSIS_SYSTEM_PROMPT } from "@/lib/analysis/prompt";
-import { sessionAnalysisSchema, type SessionAnalysis } from "@/lib/analysis/schema";
+import { sessionAnalysisSchema } from "@/lib/analysis/schema";
 import { describeGeminiError, getGemini } from "@/lib/server/gemini";
 import { describeOpenAIError, getOpenAI } from "@/lib/server/openai";
 import { getServerConfig, type VoiceProvider } from "@/lib/server-env";
 
-export type AnalysisResult = {
-  analysis: SessionAnalysis;
+export type StructuredResult<T> = {
+  data: T;
   provider: VoiceProvider;
   model: string;
   usage: { inputTokens: number | null; outputTokens: number | null };
@@ -38,7 +38,18 @@ const FALLBACK_CODES = new Set([
  * Run the structured analysis on the preferred provider, falling back to the other configured provider
  * when the first fails for account/quota/availability reasons. Output is always validated with zod.
  */
-export async function analyzeTranscript(prompt: string, preferred: VoiceProvider): Promise<AnalysisResult> {
+export async function analyzeTranscript(prompt: string, preferred: VoiceProvider) {
+  const r = await generateStructured(sessionAnalysisSchema, "session_analysis", ANALYSIS_SYSTEM_PROMPT, prompt, preferred);
+  return { analysis: r.data, provider: r.provider, model: r.model, usage: r.usage };
+}
+
+export async function generateStructured<T>(
+  schema: ZodType<T>,
+  name: string,
+  system: string,
+  prompt: string,
+  preferred: VoiceProvider,
+): Promise<StructuredResult<T>> {
   const order: VoiceProvider[] = preferred === "gemini" ? ["gemini", "openai"] : ["openai", "gemini"];
   const configured = order.filter((p) => (p === "openai" ? getOpenAI() : getGemini()));
   if (configured.length === 0) throw new AnalysisError("no_provider", "No AI provider is configured for analysis.", 503);
@@ -46,7 +57,7 @@ export async function analyzeTranscript(prompt: string, preferred: VoiceProvider
   let lastError: AnalysisError | null = null;
   for (const provider of configured) {
     try {
-      return provider === "openai" ? await withOpenAI(prompt) : await withGemini(prompt);
+      return provider === "openai" ? await withOpenAI(schema, name, system, prompt) : await withGemini(schema, system, prompt);
     } catch (err) {
       lastError = err instanceof AnalysisError ? err : new AnalysisError("internal", "Analysis failed.", 500);
       console.error("[analysis] provider failed", { provider, code: lastError.code });
@@ -56,19 +67,19 @@ export async function analyzeTranscript(prompt: string, preferred: VoiceProvider
   throw lastError!;
 }
 
-async function withOpenAI(prompt: string): Promise<AnalysisResult> {
+async function withOpenAI<T>(schema: ZodType<T>, name: string, system: string, prompt: string): Promise<StructuredResult<T>> {
   const openai = getOpenAI()!;
   const model = getServerConfig().analysisModel;
   try {
     const res = await openai.responses.parse({
       model,
-      instructions: ANALYSIS_SYSTEM_PROMPT,
+      instructions: system,
       input: prompt,
-      text: { format: zodTextFormat(sessionAnalysisSchema, "session_analysis") },
+      text: { format: zodTextFormat(schema as never, name) },
     });
     if (!res.output_parsed) throw new AnalysisError("analysis_empty", "The analysis came back empty.", 502);
     return {
-      analysis: sessionAnalysisSchema.parse(res.output_parsed),
+      data: schema.parse(res.output_parsed),
       provider: "openai",
       model,
       usage: { inputTokens: res.usage?.input_tokens ?? null, outputTokens: res.usage?.output_tokens ?? null },
@@ -106,7 +117,7 @@ async function resolveGeminiTextModel(ai: GoogleGenAI): Promise<string> {
   return names[0];
 }
 
-async function withGemini(prompt: string): Promise<AnalysisResult> {
+async function withGemini<T>(schema: ZodType<T>, system: string, prompt: string): Promise<StructuredResult<T>> {
   const ai = getGemini()!;
   let model: string;
   try {
@@ -117,13 +128,13 @@ async function withGemini(prompt: string): Promise<AnalysisResult> {
     throw new AnalysisError(e.code, e.message, e.status);
   }
 
-  const jsonSchema = toGeminiJsonSchema(z.toJSONSchema(sessionAnalysisSchema));
+  const jsonSchema = toGeminiJsonSchema(z.toJSONSchema(schema));
   const call = async (structured: boolean, extra = "") =>
     ai.models.generateContent({
       model,
       contents: [{ role: "user", parts: [{ text: prompt + extra }] }],
       config: {
-        systemInstruction: ANALYSIS_SYSTEM_PROMPT,
+        systemInstruction: system,
         responseMimeType: "application/json",
         ...(structured ? { responseJsonSchema: jsonSchema } : {}),
         temperature: 0.3,
@@ -139,15 +150,15 @@ async function withGemini(prompt: string): Promise<AnalysisResult> {
       if ((err as { status?: number }).status !== 400 || /API key/i.test(String((err as Error).message))) throw err;
       res = await call(false, `\n\nReturn ONLY JSON matching this JSON Schema:\n${JSON.stringify(jsonSchema)}`);
     }
-    let parsed = safeParse(res.text);
+    let parsed = safeParse(schema, res.text);
     if (!parsed.success) {
       // One repair attempt with the validation errors.
       res = await call(true, `\n\nYour previous answer failed validation: ${parsed.error.slice(0, 800)}. Return corrected JSON only.`);
-      parsed = safeParse(res.text);
+      parsed = safeParse(schema, res.text);
     }
     if (!parsed.success) throw new AnalysisError("analysis_invalid", "The analysis didn't match the expected format.", 502);
     return {
-      analysis: parsed.data,
+      data: parsed.data,
       provider: "gemini",
       model,
       usage: { inputTokens: res.usageMetadata?.promptTokenCount ?? null, outputTokens: res.usageMetadata?.candidatesTokenCount ?? null },
@@ -159,9 +170,9 @@ async function withGemini(prompt: string): Promise<AnalysisResult> {
   }
 }
 
-function safeParse(text: string | undefined): { success: true; data: SessionAnalysis } | { success: false; error: string } {
+function safeParse<T>(schema: ZodType<T>, text: string | undefined): { success: true; data: T } | { success: false; error: string } {
   try {
-    const r = sessionAnalysisSchema.safeParse(JSON.parse(text ?? ""));
+    const r = schema.safeParse(JSON.parse(text ?? ""));
     return r.success ? { success: true, data: r.data } : { success: false, error: JSON.stringify(r.error.issues.slice(0, 5)) };
   } catch {
     return { success: false, error: "not valid JSON" };

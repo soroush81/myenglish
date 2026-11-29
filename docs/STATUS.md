@@ -104,6 +104,17 @@ transcripts, barge-in, mute, resumption, reconnect, save).
 browser tests, including the full Gemini flow ending in the rendered feedback report.
 **Not verified here:** real analysis output quality (needs your Gemini key on Vercel).
 
+## Phase 4A: Vocabulary + spaced repetition ✅ (2026-11-29)
+- Library (search, type/mastery filters, add, delete), Review tab (active recall: produce the expression from its meaning,
+  or fix your own past mistake; typed-answer check; Again/Hard/Good/Easy), Expressions tab (AI suggestions tailored to
+  memory, saved with a review; "use it in your own sentence" with an AI check that counts real active use).
+- SM-2 scheduling from actual recall; failing items return in 10 minutes; priority boosts items you keep failing and
+  recurring mistakes; mastery after surviving a 3-week interval; mastered mistakes are marked resolved.
+- Honest practice time for non-voice activities: counts only while visible, not paused and recently active; server caps at
+  real elapsed time. Tests: 97 unit, plus vocabulary e2e (desktop + mobile).
+
+See `docs/HANDOFF.md` for what's next.
+
 ## Next
 - Phase 4: daily session runner, Listening Lab, Shadowing, vocabulary + spaced repetition.
 - Phase 5: analytics. Phase 6: hardening + full test pass.
