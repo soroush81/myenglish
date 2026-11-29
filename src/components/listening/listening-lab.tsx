@@ -61,8 +61,8 @@ export function ListeningLab() {
       <div className="flex flex-col gap-1">
         <p className="font-medium">Choose a level</p>
         <p className="text-sm text-muted-foreground">
-          Each exercise is a new, original dialogue written by AI and read by your browser&apos;s synthetic American voices.
-          It&apos;s practice audio, not a recording of real speakers.
+          Each exercise is a new, original dialogue written by AI and read by natural AI voices (Gemini) when available,
+          otherwise by your browser&apos;s voices. It&apos;s practice audio, not a recording of real speakers.
         </p>
       </div>
       <div className="grid gap-2 sm:grid-cols-5" role="radiogroup" aria-label="Level">
@@ -104,10 +104,57 @@ function Exercise({ data, onInteract, onNew, seconds }: { data: Loaded; onIntera
   const [error, setError] = useState<string | null>(null);
   const [savedWords, setSavedWords] = useState<Set<string>>(new Set());
   const stopRef = useRef(false);
+  // Full-dialogue audio from Gemini TTS (two speakers); line replays use the browser voice.
+  const aiCapable = ex.speakers.length === 2;
+  const [aiUrl, setAiUrl] = useState<string | null>(null);
+  const [aiNote, setAiNote] = useState<string | null>(aiCapable ? null : "3-speaker dialogues use your browser's voices.");
+  const [aiLoading, setAiLoading] = useState(false);
+  const player = useRef<HTMLAudioElement | null>(null);
 
   useEffect(() => () => {
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+    player.current?.pause();
   }, []);
+  useEffect(() => {
+    if (player.current) player.current.playbackRate = speed;
+  }, [speed]);
+
+  /** Play the whole dialogue: natural AI voices when available, otherwise the browser's voices. */
+  async function playAll() {
+    onInteract();
+    let url = aiUrl;
+    if (aiCapable && !aiNote && !url) {
+      setAiLoading(true);
+      try {
+        const res = await fetch(`/api/tts/listening/${data.id}`, { method: "POST" });
+        if (res.ok) {
+          url = URL.createObjectURL(await res.blob());
+          setAiUrl(url);
+        } else {
+          const body = await res.json().catch(() => null);
+          setAiNote(body?.error?.message ?? "AI voices unavailable; using your browser's voices.");
+        }
+      } catch {
+        setAiNote("AI voices unavailable; using your browser's voices.");
+      } finally {
+        setAiLoading(false);
+      }
+    }
+    if (url) {
+      if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
+      const a = (player.current ??= new Audio());
+      if (a.src !== url) a.src = url;
+      a.currentTime = 0;
+      a.playbackRate = speed;
+      a.preservesPitch = true;
+      a.onended = () => setPlaying(false);
+      setReplays((r) => r + 1);
+      setPlaying(true);
+      void a.play().catch(() => setPlaying(false));
+      return;
+    }
+    void playFrom(0);
+  }
 
   const voiceFor = (speaker: string) => {
     const voices = pickVoices();
@@ -138,6 +185,7 @@ function Exercise({ data, onInteract, onNew, seconds }: { data: Loaded; onIntera
       setError("This browser has no built-in voices for playback. Try Chrome or Safari.");
       return;
     }
+    player.current?.pause();
     speechSynthesis.cancel();
     stopRef.current = false;
     setPlaying(true);
@@ -151,6 +199,7 @@ function Exercise({ data, onInteract, onNew, seconds }: { data: Loaded; onIntera
   }
 
   function stop() {
+    player.current?.pause();
     stopRef.current = true;
     if (typeof speechSynthesis !== "undefined") speechSynthesis.cancel();
     setPlaying(false);
@@ -200,7 +249,7 @@ function Exercise({ data, onInteract, onNew, seconds }: { data: Loaded; onIntera
           </div>
           <div className="flex flex-wrap gap-2">
             <Badge>Level {data.level}</Badge>
-            <Badge variant="warning">AI-written · synthetic voices</Badge>
+            <Badge variant="warning">{aiUrl ? "AI-written · AI voices (Gemini)" : "AI-written · synthetic voices"}</Badge>
           </div>
         </div>
         <p className="text-sm text-muted-foreground">Speakers: {ex.speakers.map((s) => `${s.name} (${s.description})`).join(" · ")}</p>
@@ -209,7 +258,9 @@ function Exercise({ data, onInteract, onNew, seconds }: { data: Loaded; onIntera
           {playing ? (
             <Button onClick={stop} variant="secondary"><Pause /> Stop</Button>
           ) : (
-            <Button onClick={() => playFrom(0)}><Play /> {replays ? "Play again" : "Play"}</Button>
+            <Button onClick={playAll} disabled={aiLoading}>
+              {aiLoading ? <Loader2 className="animate-spin" /> : <Play />} {aiLoading ? "Preparing voices…" : replays ? "Play again" : "Play"}
+            </Button>
           )}
           <div className="flex rounded-lg border p-0.5" role="group" aria-label="Playback speed">
             {SPEEDS.map((s) => (
@@ -233,7 +284,10 @@ function Exercise({ data, onInteract, onNew, seconds }: { data: Loaded; onIntera
             plays {replays} · active {formatDuration(seconds)}
           </span>
         </div>
-        <p className="text-xs text-muted-foreground">Tip: listen once without the transcript first. Tap any line below to replay just that sentence.</p>
+        <p className="text-xs text-muted-foreground">
+          Tip: listen once without the transcript first. Tap any line to replay just that sentence (browser voice).
+          {aiNote ? <span className="block text-warning">{aiNote}</span> : null}
+        </p>
 
         <ol className="flex flex-col gap-1" aria-label="Dialogue lines">
           {ex.lines.map((l, i) => (

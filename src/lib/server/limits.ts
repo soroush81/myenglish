@@ -83,7 +83,7 @@ export function estimateLiveCostUsd(seconds: number): number | null {
   return Math.round((seconds / 60) * perMinute * 10000) / 10000;
 }
 
-const AI_TEXT_OPERATIONS = ["analysis.session", "vocabulary.suggest", "vocabulary.check", "listening.generate", "shadowing.transcribe"];
+const AI_TEXT_OPERATIONS = ["analysis.session", "vocabulary.suggest", "vocabulary.check", "listening.generate", "shadowing.transcribe", "tts.generate"];
 
 /**
  * Per-user cap on AI text calls (analysis, suggestions, checks, listening, transcription), counted from usage_logs

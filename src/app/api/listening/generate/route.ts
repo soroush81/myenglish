@@ -43,7 +43,7 @@ export async function POST(request: NextRequest) {
         source_title: ex.title.slice(0, 200),
         source_url: null,
         source_license: "Original script generated for this app; no third-party content",
-        attribution: "AI-written dialogue, read by your browser's synthetic voices",
+        attribution: "AI-written dialogue, read by synthetic voices (Gemini TTS or the browser)",
         is_synthetic: true,
         level,
         transcript: ex.lines.map((l) => `${l.speaker}: ${l.text}`).join("\n"),

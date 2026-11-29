@@ -163,6 +163,16 @@ browser tests, including the full Gemini flow ending in the rendered feedback re
 - **Final test totals:** 115 unit/DB tests; Playwright: 31 (empty account) + 32 (populated account) across desktop,
   Pixel 7 and the real-WebRTC/WebSocket engine project; typecheck, lint and production build clean.
 
+## Gemini TTS voices ✅ (2026-11-29)
+- Listening: full dialogues are spoken by Gemini TTS in two-speaker mode (style prompt per level); speed buttons change
+  playback rate (pitch preserved); audio is fetched once per exercise. Line-by-line replay and 3-speaker dialogues
+  (Level 4) still use browser voices because the model supports exactly 2 speakers.
+- Shadowing: reference sentences use a natural Gemini voice (cached per sentence; "Slow" = 0.75×).
+- TTS model auto-selected from the key's list (stable, then lite, then preview), with fallback on quota; voices default to
+  `Kore,Puck` (`GEMINI_TTS_VOICES`). Verified against the real endpoint (invalid key): the request shape is accepted on
+  v1alpha/v1beta (v1 rejects `speechConfig`; the app uses v1alpha). Automatic fallback to browser voices with a visible note.
+- TTS calls count toward the AI text limits.
+
 ## Known limitations
 - Listening uses AI-written dialogues with synthetic browser voices (labeled); authentic licensed recordings aren't
   integrated. Shadowing measures intelligibility via transcription, not phonemes. Saving recordings (with consent) isn't built.

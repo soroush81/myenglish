@@ -48,8 +48,53 @@ export function ShadowingPractice() {
     setError(null);
   }
 
-  function speak(rate: number) {
+  // Natural reference voice from Gemini TTS, cached per sentence; falls back to the browser's voice.
+  const aiAudio = useRef(new Map<string, string>());
+  const player = useRef<HTMLAudioElement | null>(null);
+  const [voiceSource, setVoiceSource] = useState<"ai" | "browser" | null>(null);
+  const [aiUnavailable, setAiUnavailable] = useState<string | null>(null);
+  const [loadingVoice, setLoadingVoice] = useState(false);
+
+  async function speak(rate: number) {
     timer.interact();
+    if (!aiUnavailable) {
+      let url = aiAudio.current.get(sentence.id);
+      if (!url) {
+        setLoadingVoice(true);
+        try {
+          const res = await fetch("/api/tts/shadowing", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sentenceId: sentence.id }),
+          });
+          if (res.ok) {
+            url = URL.createObjectURL(await res.blob());
+            aiAudio.current.set(sentence.id, url);
+          } else {
+            const body = await res.json().catch(() => null);
+            setAiUnavailable(body?.error?.message ?? "AI voice unavailable; using your browser's voice.");
+          }
+        } catch {
+          setAiUnavailable("AI voice unavailable; using your browser's voice.");
+        } finally {
+          setLoadingVoice(false);
+        }
+      }
+      if (url) {
+        const a = (player.current ??= new Audio());
+        a.src = url;
+        a.playbackRate = rate;
+        a.preservesPitch = true;
+        void a.play().catch(() => {});
+        setVoiceSource("ai");
+        return;
+      }
+    }
+    browserSpeak(rate);
+  }
+
+  function browserSpeak(rate: number) {
+    setVoiceSource("browser");
     if (typeof speechSynthesis === "undefined") {
       setError("This browser has no built-in voice for the reference audio.");
       return;
@@ -175,8 +220,13 @@ export function ShadowingPractice() {
           )}
         </div>
         <p className="text-xs text-muted-foreground">
-          Reference voice: your browser&apos;s synthetic American voice (not a recording of a real speaker). Listen, then repeat
-          right away, copying the rhythm.
+          {loadingVoice
+            ? "Generating the AI voice…"
+            : voiceSource === "browser"
+              ? "Reference voice: your browser's synthetic voice."
+              : "Reference voice: AI-generated natural American voice (Gemini), not a recording of a real speaker."}{" "}
+          Listen, then repeat right away, copying the rhythm.
+          {aiUnavailable ? <span className="block text-warning">{aiUnavailable}</span> : null}
         </p>
 
         {recording ? (
