@@ -302,7 +302,12 @@ export type Database = {
       usage_logs: Table<UsageLog, "user_id" | "provider" | "operation">;
     };
     Views: { [_ in never]: never };
-    Functions: { [_ in never]: never };
+    Functions: {
+      record_practice_time: {
+        Args: { p_session_id: string; p_activity: Activity; p_seconds: number };
+        Returns: number;
+      };
+    };
     Enums: { [_ in never]: never };
     CompositeTypes: { [_ in never]: never };
   };

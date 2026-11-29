@@ -90,3 +90,26 @@ describe("formatDuration", () => {
     expect(formatDuration(3900)).toBe("1h 05m");
   });
 });
+
+import { buildAlexInstructions } from "@/lib/voice/alex";
+import { pickTopic, TOPICS } from "@/lib/voice/topics";
+describe("Alex coach", () => {
+  const base = { displayName: "Soroush", level: "B2", targetLevel: "C1", persianSupportLevel: 0, topic: TOPICS[0], maxMinutes: 20 };
+  it("builds instructions with learner context and Persian policy", () => {
+    const s = buildAlexInstructions({ ...base, memory: ["Often says 'I am agree'"] });
+    expect(s).toContain("Soroush");
+    expect(s).toContain("Never use Persian");
+    expect(s).toContain("I am agree");
+    expect(s).toContain(TOPICS[0].opener);
+    expect(buildAlexInstructions({ ...base, persianSupportLevel: 3 })).toContain("in Persian");
+  });
+  it("stays well under the 16k-token instruction limit", () => {
+    const s = buildAlexInstructions({ ...base, memory: Array.from({ length: 50 }, (_, i) => `memory item ${i} `.repeat(10)) });
+    expect(s.length / 4).toBeLessThan(8000);
+  });
+  it("avoids recently used topics", () => {
+    const recent = TOPICS.slice(0, TOPICS.length - 1).map((t) => t.id);
+    expect(pickTopic(recent, 0.5).id).toBe(TOPICS[TOPICS.length - 1].id);
+    expect(TOPICS.map((t) => t.id)).toContain(pickTopic(TOPICS.map((t) => t.id), 0.99).id);
+  });
+});
