@@ -113,6 +113,14 @@ browser tests, including the full Gemini flow ending in the rendered feedback re
 - Honest practice time for non-voice activities: counts only while visible, not paused and recently active; server caps at
   real elapsed time. Tests: 97 unit, plus vocabulary e2e (desktop + mobile).
 
+## Phase 4B: Daily session runner ✅ (2026-11-29)
+- `/session`: guided 60-minute flow with a 5-block stepper (speaking 20 → listening 15 → shadowing 10 → expressions 10 →
+  recall 5). Opens at the first incomplete block; each block embeds the real activity (Alex conversation, Expressions,
+  Review). Block progress = time actually recorded today; nothing is auto-completed. Pause/Resume stops the practice
+  clock for non-voice blocks (voice blocks use mute/end). Listening and Shadowing show an honest "not available yet".
+- Daily report (8 parts: practiced, mistakes, expressions, speaking, listening, weak areas, review, tomorrow's topic)
+  built only from today's stored records; empty sections say so.
+
 See `docs/HANDOFF.md` for what's next.
 
 ## Next

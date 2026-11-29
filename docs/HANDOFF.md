@@ -10,22 +10,18 @@ Read this, `docs/STATUS.md` and `docs/IMPLEMENTATION_PLAN.md` first. Live site: 
   The owner chose **Gemini** in Settings, so voice and analysis run on Gemini; OpenAI is only a fallback.
 
 ## Done
-Phases 1–3 + Gemini provider + **Phase 4A** (vocabulary library, SM-2 spaced repetition `src/lib/learning/srs.ts`, review
+Phases 1–3 + Gemini provider + **Phase 4A** + **Phase 4B** (daily runner `/session` + daily report; progress aggregates
+per-activity sessions, so no `daily`-kind rows are created; `session_activities` is unused) (vocabulary library, SM-2 spaced repetition `src/lib/learning/srs.ts`, review
 API `/api/reviews/:id`, active-recall review UI, Expressions tab with AI suggestions `/api/vocabulary/suggest` and AI usage
 check `/api/vocabulary/check`, generic honest practice-time tracking `/api/practice/start` + `/api/practice/:id/progress`
 + `usePracticeTimer`).
 
 ## Remaining (in order)
-- **4B Daily session runner** (`/session`): 5 blocks (speaking 20 → listening 15 → shadowing 10 → expressions 10 → recall 5).
-  Create a `learning_sessions` row of kind `daily` + `session_activities` rows; real per-block timers (reuse
-  `practice-clock`), pause/resume, never auto-complete; end-of-day report (8 items in the original brief; reuse
-  `session_feedback` data + daily_progress). Note: `/api/practice/:id/progress` currently rejects kind `daily`, so add
-  per-activity time recording for daily sessions (record_practice_time accepts any activity).
 - **4C Shadowing** (`/shadowing`): reference sentences per focus feature (american_r, flap_t, th, vowels, stress,
   intonation, linking, reductions); play reference audio (browser speechSynthesis en-US, labeled synthetic, or Gemini
   TTS); record with MediaRecorder; transcribe the attempt (Gemini audio understanding via a server route) and compare
   word-level with the target (`pronunciation_attempts.measured_by = 'transcription_match'`); never claim phoneme scores.
-  Store audio only if `profiles.audio_retention_consent` (needs a Supabase Storage bucket + migration).
+  When 4C/4D exist, replace the placeholder cards in `src/app/(app)/session/page.tsx`. Store audio only if `profiles.audio_retention_consent` (needs a Supabase Storage bucket + migration).
 - **4D Listening Lab** (`/listening`): 5 levels; only legally usable audio: public-domain/CC sources with attribution,
   or AI-generated dialogues clearly labeled `is_synthetic`; replay, 0.75×/0.9× speed, sentence-by-sentence, transcript
   toggle, comprehension questions, diagnose misses as vocabulary vs connected speech vs speed (`listening_exercises`).

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { usePracticePaused } from "./pause-context";
 import { interact as interactClock, isIdle, newClock, tick, type ClockState } from "@/lib/learning/practice-clock";
 
 type Activity = "listening" | "shadowing" | "expressions" | "recall";
@@ -12,6 +13,11 @@ type Activity = "listening" | "shadowing" | "expressions" | "recall";
 export function usePracticeTimer(activity: Activity) {
   const [clock, setClock] = useState<ClockState>(() => newClock(0));
   const [idle, setIdle] = useState(false);
+  const pausedByRunner = usePracticePaused();
+  const pausedRef = useRef(pausedByRunner);
+  useEffect(() => {
+    pausedRef.current = pausedByRunner;
+  }, [pausedByRunner]);
   const clockRef = useRef(clock);
   const sessionId = useRef<string | null>(null);
   const starting = useRef<Promise<string | null> | null>(null);
@@ -60,7 +66,8 @@ export function usePracticeTimer(activity: Activity) {
     const t = setInterval(() => {
       if (!sessionId.current) return;
       const now = Date.now();
-      update((c) => tick(c, now, document.visibilityState === "visible"));
+      // The runner's pause is applied per tick and never stored, so resuming restores the clock's own state.
+      update((c) => ({ ...tick({ ...c, paused: c.paused || pausedRef.current }, now, document.visibilityState === "visible"), paused: c.paused }));
       setIdle(isIdle(clockRef.current, now));
     }, 1000);
     const f = setInterval(() => void flush(false), 30_000);
