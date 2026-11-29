@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { signIn } from "./helpers";
+import { chooseVoiceProvider, signIn } from "./helpers";
 
 /**
  * Exercises the real GptLiveEngine (OpenAI's official browser WebRTC helper + TranscriptGrouper) over a
@@ -9,6 +9,8 @@ import { signIn } from "./helpers";
  */
 test("GPT-Live engine: WebRTC connect, audio, transcripts, mute, usage and close", async ({ page }) => {
   await signIn(page, "/speaking");
+  await chooseVoiceProvider(page, "openai");
+  await page.goto("/speaking");
 
   // Install the fake GPT-Live peer in the page.
   await page.evaluate(() => {
@@ -111,6 +113,8 @@ test("GPT-Live engine: WebRTC connect, audio, transcripts, mute, usage and close
 
 test("GPT-Live engine: reconnects after a dropped connection and restores the conversation", async ({ page }) => {
   await signIn(page, "/speaking");
+  await chooseVoiceProvider(page, "openai");
+  await page.goto("/speaking");
   await page.evaluate(() => {
     const w = window as unknown as Record<string, unknown>;
     w.__peers = [];

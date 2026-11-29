@@ -23,9 +23,26 @@ import { SPEAKING_LEVEL } from "@/lib/voice/audio-level";
 import type { Turn } from "@/lib/voice/conversation-model";
 import { MAX_RECONNECT_ATTEMPTS } from "@/lib/voice/conversation-model";
 import { cn, formatDuration } from "@/lib/utils";
-import { useVoiceConversation } from "./use-voice-conversation";
+import { useVoiceConversation, type VoiceMode } from "./use-voice-conversation";
 
-export function ConversationScreen({ mode, openaiConfigured }: { mode: "live" | "demo"; openaiConfigured: boolean }) {
+/** mode: the voice provider to use, "demo" for the simulated engine, or null when no provider key is configured. */
+export function ConversationScreen({ mode }: { mode: VoiceMode | null }) {
+  if (!mode) return <NotConfigured />;
+  return <Conversation mode={mode} />;
+}
+
+function NotConfigured() {
+  return (
+    <div className="flex flex-col gap-4">
+      <h1 className="text-2xl font-semibold tracking-tight">Speaking with Alex</h1>
+      <Card className="items-center gap-6 py-10">
+        <SetupPanel />
+      </Card>
+    </div>
+  );
+}
+
+function Conversation({ mode }: { mode: VoiceMode }) {
   const v = useVoiceConversation(mode);
   const userSpeaking = !v.muted && v.micLevel > SPEAKING_LEVEL;
   const coachSpeaking = v.coachSpeaking || v.coachLevel > SPEAKING_LEVEL;
@@ -54,7 +71,7 @@ export function ConversationScreen({ mode, openaiConfigured }: { mode: "live" | 
             {mode === "demo" ? (
               <Badge variant="warning"><Sparkles className="size-3" /> Simulated demo (not AI)</Badge>
             ) : (
-              <Badge>Live · GPT-Live</Badge>
+              <Badge>Live · {mode === "gemini" ? "Gemini" : "GPT-Live"}</Badge>
             )}
             {v.topicLabel ? <span>{v.topicLabel}</span> : null}
           </div>
@@ -78,8 +95,6 @@ export function ConversationScreen({ mode, openaiConfigured }: { mode: "live" | 
             <Summary summary={v.summary} onRestart={v.start} />
           ) : v.phase === "error" && v.error ? (
             <ErrorPanel error={v.error} mode={mode} onRetry={v.start} />
-          ) : mode === "live" && !openaiConfigured && v.phase === "idle" ? (
-            <SetupPanel />
           ) : (
             <>
               <Orb
@@ -97,7 +112,7 @@ export function ConversationScreen({ mode, openaiConfigured }: { mode: "live" | 
                 <p className="max-w-sm text-center text-sm text-muted-foreground">
                   {mode === "demo"
                     ? "Scripted demo using your browser's own voice. Nothing is sent to OpenAI or saved."
-                    : "Just talk naturally; no buttons needed between turns. Your voice streams to OpenAI for the conversation; only the transcript is saved, never the audio."}
+                    : `Just talk naturally; no buttons needed between turns. Your voice streams to ${mode === "gemini" ? "Google (Gemini)" : "OpenAI"} for the conversation; only the transcript is saved, never the audio.`}
                 </p>
               ) : null}
               {active ? (
@@ -278,14 +293,14 @@ function Stat({ label, value, hint }: { label: string; value: string; hint?: str
   );
 }
 
-function ErrorPanel({ error, mode, onRetry }: { error: { code: string; message: string }; mode: "live" | "demo"; onRetry: () => void }) {
+function ErrorPanel({ error, mode, onRetry }: { error: { code: string; message: string }; mode: VoiceMode; onRetry: () => void }) {
   return (
     <div className="flex max-w-md flex-col items-center gap-4 text-center">
       <CircleAlert className="size-10 text-destructive" />
       <p role="alert" className="text-sm">{error.message}</p>
       <div className="flex flex-wrap justify-center gap-3">
         <Button onClick={onRetry}><RotateCcw /> Try again</Button>
-        {mode === "live" && error.code === "openai_not_configured" ? (
+        {mode !== "demo" && /not_configured|no_credits|rate_limited/.test(error.code) ? (
           <Button asChild variant="outline"><Link href="/speaking?demo=1">Try the simulated demo</Link></Button>
         ) : null}
       </div>
@@ -300,8 +315,8 @@ function SetupPanel() {
       <div className="flex flex-col gap-1">
         <h2 className="font-semibold">Live voice isn&apos;t set up yet</h2>
         <p className="text-sm text-muted-foreground">
-          Add <code>OPENAI_API_KEY</code> to the server environment (Vercel → Settings → Environment Variables) and redeploy.
-          The key stays on the server.
+          Add <code>GEMINI_API_KEY</code> (free tier, from aistudio.google.com) or <code>OPENAI_API_KEY</code> to the server
+          environment (Vercel → Settings → Environment Variables) and redeploy. Keys stay on the server.
         </p>
       </div>
       <div className="flex flex-wrap justify-center gap-3">

@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 const PORT = Number(process.env.MOCK_SUPABASE_PORT ?? 54329);
 const USER_ID = "11111111-1111-4111-8111-111111111111";
 const fixture = process.env.MOCK_FIXTURE ? JSON.parse(readFileSync(process.env.MOCK_FIXTURE, "utf8")) : {};
-const tables = { profiles: [{ id: USER_ID, display_name: "Soroush", timezone: "Europe/Amsterdam", current_level: "B2", target_level: "C1", daily_goal_minutes: 60, persian_support_level: 2, audio_retention_consent: false, audio_consent_at: null }], ...fixture };
+const tables = { profiles: [{ id: USER_ID, display_name: "Soroush", timezone: "Europe/Amsterdam", current_level: "B2", target_level: "C1", daily_goal_minutes: 60, persian_support_level: 2, audio_retention_consent: false, audio_consent_at: null, conversation_preferences: {} }], ...fixture };
 
 const b64url = (o) => Buffer.from(JSON.stringify(o)).toString("base64url");
 const now = () => Math.floor(Date.now() / 1000);
@@ -64,7 +64,14 @@ createServer(async (req, res) => {
       if (req.method === "HEAD") return send(200, undefined, headers);
       return send(200, rows, headers);
     }
-    if (req.method === "PATCH") return send(204);
+    if (req.method === "PATCH") {
+      // Apply updates in memory so flows like Settings → save → reload can be tested.
+      const chunks = [];
+      for await (const c of req) chunks.push(c);
+      const patch = JSON.parse(Buffer.concat(chunks).toString() || "{}");
+      for (const r of rows) Object.assign(r, patch);
+      return send(204);
+    }
     if ((req.headers.accept ?? "").includes("vnd.pgrst.object")) {
       return rows.length === 1 ? send(200, rows[0]) : send(406, { code: "PGRST116", message: "not one row" });
     }

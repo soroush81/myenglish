@@ -28,6 +28,22 @@ export type CreateVoiceSessionResponse = {
   maxSessionSeconds: number;
 };
 
+export const geminiTokenSchema = z.object({
+  learningSessionId: z.uuid().optional(),
+  history: z.array(turnSchema.pick({ speaker: true, text: true })).max(40).optional(),
+  /** Gemini session-resumption handle from the previous connection (opaque). */
+  resumeHandle: z.string().min(1).max(4000).optional(),
+});
+
+export type GeminiTokenResponse = {
+  /** Single-use ephemeral token (not the API key). Model + instructions are locked server-side. */
+  token: string;
+  model: string;
+  learningSessionId: string;
+  topic: { id: string; category: string };
+  maxSessionSeconds: number;
+};
+
 export const saveTurnsSchema = z.object({ turns: z.array(turnSchema).min(1).max(100) });
 
 export const endSessionSchema = z.object({

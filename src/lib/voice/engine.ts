@@ -28,6 +28,7 @@ export type VoiceEngineEvent =
   | { type: "transcript"; segment: TranscriptSegment }
   | { type: "remote-audio"; stream: MediaStream }
   | { type: "coach-speaking"; speaking: boolean } // for engines without a remote audio stream
+  | { type: "coach-level"; level: number } // measured output level when the engine plays audio itself
   | { type: "usage"; seconds: number }
   | { type: "closed"; reason: EngineCloseReason }
   | { type: "error"; code: string; message: string; fatal: boolean };

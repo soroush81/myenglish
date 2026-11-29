@@ -16,7 +16,17 @@ const SUPPORT_LEVELS = [
   { value: 3, label: "Generous Persian explanations" },
 ];
 
-export function SettingsForm({ profile, email }: { profile: Profile | null; email: string | null }) {
+const PROVIDER_LABEL = { gemini: "Gemini Live (Google, free tier)", openai: "GPT-Live (OpenAI, paid)" } as const;
+
+export function SettingsForm({
+  profile,
+  email,
+  voice,
+}: {
+  profile: Profile | null;
+  email: string | null;
+  voice: { available: ("openai" | "gemini")[]; current: "openai" | "gemini" | null };
+}) {
   const [state, action, pending] = useActionState<SettingsState, FormData>(saveSettings, {});
   return (
     <form action={action} className="flex flex-col gap-4">
@@ -60,6 +70,25 @@ export function SettingsForm({ profile, email }: { profile: Profile | null; emai
             <Input id="daily_goal_minutes" name="daily_goal_minutes" type="number" min={10} max={240} defaultValue={profile?.daily_goal_minutes ?? 60} />
           </div>
         </div>
+      </Card>
+
+      <Card>
+        <CardTitle>Voice engine</CardTitle>
+        {voice.available.length === 0 ? (
+          <CardDescription>No voice provider is configured yet. Add GEMINI_API_KEY or OPENAI_API_KEY on the server.</CardDescription>
+        ) : voice.available.length === 1 ? (
+          <CardDescription>Using {PROVIDER_LABEL[voice.available[0]]}. Add the other provider&apos;s key to be able to switch.</CardDescription>
+        ) : (
+          <div className="flex flex-col gap-2">
+            <Label htmlFor="voice_provider">Who powers Alex&apos;s voice?</Label>
+            <select id="voice_provider" name="voice_provider" defaultValue={voice.current ?? undefined} className="h-10 rounded-lg border bg-card px-3 text-sm">
+              {voice.available.map((p) => (
+                <option key={p} value={p}>{PROVIDER_LABEL[p]}</option>
+              ))}
+            </select>
+            <p className="text-xs text-muted-foreground">On Gemini&apos;s free tier, Google may use conversations to improve its products.</p>
+          </div>
+        )}
       </Card>
 
       <Card>

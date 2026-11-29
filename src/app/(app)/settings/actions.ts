@@ -12,6 +12,7 @@ const schema = z.object({
   persian_support_level: z.coerce.number().int().min(0).max(3),
   daily_goal_minutes: z.coerce.number().int().min(10).max(240),
   audio_retention_consent: z.preprocess((v) => v === "on", z.boolean()),
+  voice_provider: z.enum(["openai", "gemini"]).optional(),
 });
 
 export async function saveSettings(_prev: SettingsState, formData: FormData): Promise<SettingsState> {
@@ -19,11 +20,15 @@ export async function saveSettings(_prev: SettingsState, formData: FormData): Pr
   if (!parsed.success) return { error: parsed.error.issues[0]?.message ?? "Invalid settings." };
   const { supabase, userId, profile } = await getViewer();
 
-  const consent = parsed.data.audio_retention_consent;
+  const { voice_provider, ...fields } = parsed.data;
+  const consent = fields.audio_retention_consent;
+  const prefs = { ...((profile?.conversation_preferences ?? {}) as Record<string, string | number | boolean | null>) };
+  if (voice_provider) prefs.voice_provider = voice_provider;
   const { error } = await supabase
     .from("profiles")
     .update({
-      ...parsed.data,
+      ...fields,
+      conversation_preferences: prefs,
       // Record when consent was given; clear it when withdrawn.
       audio_consent_at: consent ? (profile?.audio_consent_at ?? new Date().toISOString()) : null,
     })

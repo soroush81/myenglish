@@ -16,10 +16,10 @@ export default defineConfig({
     launchOptions: { args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] },
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /gpt-live-webrtc/ },
-    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /gpt-live-webrtc/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, testIgnore: /gpt-live-webrtc|gemini-live/ },
+    { name: "mobile", use: { ...devices["Pixel 7"] }, testIgnore: /gpt-live-webrtc|gemini-live/ },
     // App instance with a placeholder OPENAI_API_KEY so live mode renders; OpenAI is replaced in-browser.
-    { name: "webrtc", use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${APP_PORT + 1}` }, testMatch: /gpt-live-webrtc/ },
+    { name: "webrtc", use: { ...devices["Desktop Chrome"], baseURL: `http://localhost:${APP_PORT + 1}` }, testMatch: /gpt-live-webrtc|gemini-live/ },
   ],
   webServer: [
     {
@@ -48,6 +48,7 @@ export default defineConfig({
         NEXT_PUBLIC_SUPABASE_URL: `http://localhost:${MOCK_PORT}`,
         NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "sb_publishable_test_only",
         OPENAI_API_KEY: "sk-placeholder-e2e-never-sent",
+        GEMINI_API_KEY: "placeholder-e2e-never-sent",
         NEXT_DIST_DIR: ".next-e2e-live",
         NEXT_TELEMETRY_DISABLED: "1",
       },

@@ -61,7 +61,16 @@ export type ControllerDeps = {
   clearTicker?: typeof clearInterval;
 };
 
-const TRANSIENT = new Set(["webrtc_failed", "openai_unreachable", "openai_unavailable", "openai_rate_limited", "limits_unavailable"]);
+const TRANSIENT = new Set([
+  "webrtc_failed",
+  "openai_unreachable",
+  "openai_unavailable",
+  "openai_rate_limited",
+  "limits_unavailable",
+  "gemini_connect_failed",
+  "gemini_setup_timeout",
+  "gemini_unavailable",
+]);
 
 /**
  * Owns one voice conversation: mic → engine connection → transcript → persistence → end.
@@ -116,7 +125,8 @@ export class ConversationController {
       topicLabel: null,
       error: null,
       notice: null,
-      online: this.d.isOnline(),
+      // Assume online for the first (server + hydration) render; the hook syncs the real value on mount.
+      online: true,
       reconnectAttempt: 0,
       summary: null,
       canType: false,
@@ -339,6 +349,9 @@ export class ConversationController {
         break;
       case "coach-speaking":
         this.set({ coachSpeaking: e.speaking });
+        break;
+      case "coach-level":
+        this.set({ coachLevel: e.level });
         break;
       case "usage":
         this.usageByEpoch.set(epoch, e.seconds);

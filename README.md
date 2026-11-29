@@ -5,7 +5,7 @@ A personal, voice-first American English coach for one B2 → C1/C2 learner (nat
 
 - Next.js 16 (App Router, TypeScript, Tailwind 4, shadcn/ui-style components, Lucide)
 - Supabase (Postgres + Auth + Row Level Security)
-- OpenAI GPT-Live over WebRTC for live voice; Responses API + Structured Outputs for analysis
+- Live voice via Gemini Live (free tier, WebSocket + ephemeral tokens) or OpenAI GPT-Live (WebRTC); OpenAI Responses API for analysis
 - Deploys to Vercel
 
 See [`docs/IMPLEMENTATION_PLAN.md`](docs/IMPLEMENTATION_PLAN.md) for the verified API facts, architecture and phases,
@@ -15,7 +15,7 @@ and [`docs/STATUS.md`](docs/STATUS.md) for what works today.
 
 1. **Supabase:** create a project. In the SQL editor, run `supabase/migrations/*.sql` in order (or `npx supabase db push`).
    Under Authentication → URL configuration, add `http://localhost:3000/auth/callback` and your Vercel URL + `/auth/callback`.
-2. **Env:** `cp .env.example .env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `OPENAI_API_KEY`.
+2. **Env:** `cp .env.example .env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `GEMINI_API_KEY` (free) and/or `OPENAI_API_KEY`.
 3. `npm install && npm run dev`, then open http://localhost:3000 and create your account.
 
 The app shows a **Setup** screen listing anything that's missing.

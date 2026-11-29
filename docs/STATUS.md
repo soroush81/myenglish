@@ -60,6 +60,25 @@ behavior. OpenAI's hosts are blocked in this build environment.
 
 **New migration:** apply `supabase/migrations/20261129000002_practice_time.sql`.
 
+## Gemini Live voice provider ✅ (2026-11-29)
+
+Free-tier alternative to GPT-Live, chosen in Settings (or automatically when only `GEMINI_API_KEY` is set).
+- `POST /api/voice/gemini-token`: single-use ephemeral token (Google's official `@google/genai` SDK, `authTokens.create`,
+  v1alpha). It locks the model and full Live config (Alex's instructions, audio output, transcription, session
+  resumption), so the browser can't change them; it must be used within 60 s. `GEMINI_API_KEY` never reaches the browser.
+- Model is auto-selected from the key's own model list (models supporting `bidiGenerateContent`, native audio
+  preferred), or pinned with `GEMINI_LIVE_MODEL`. `/api/health?check=models` shows the choice.
+- `GeminiLiveEngine`: WebSocket via the official web SDK (constrained endpoint); mic → 16 kHz PCM AudioWorklet →
+  `sendRealtimeInput`; 24 kHz PCM playback scheduled gaplessly; instant stop on `interrupted` (barge-in); transcripts from
+  input/output transcription; mute → `audioStreamEnd`; `goAway` / connection-time limit → seamless reconnect using the
+  session-resumption handle (falls back to transcript history).
+- Shared server prep (`src/lib/server/voice-session.ts`) so limits, memory and session rows are identical for both providers.
+
+**Verified:** Google's real token and model-list endpoints respond (checked with an invalid key, so the error mapping matches the
+real response). Browser e2e test of the real engine against a Live-protocol WebSocket server (setup, mic upload, audio,
+transcripts, barge-in, mute, resumption, reconnect, save).
+**Not verified here:** a real conversation with Gemini (needs your key) and free-tier quotas.
+
 ## Next
 - Phase 3: Alex coach + post-session structured analysis.
 - Phase 4: daily session runner, Listening Lab, Shadowing, vocabulary + spaced repetition.

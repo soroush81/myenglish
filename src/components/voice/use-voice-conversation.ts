@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { AudioLevelMeter } from "@/lib/voice/audio-level";
 import { ConversationController, type ControllerDeps } from "@/lib/voice/conversation-controller";
+import { GeminiLiveEngine } from "@/lib/voice/gemini-live-engine";
 import { GptLiveEngine } from "@/lib/voice/gpt-live-engine";
 import { SimulatedEngine } from "@/lib/voice/simulated-engine";
 
@@ -12,10 +13,13 @@ function audioContext() {
   return sharedAudioContext;
 }
 
-function browserDeps(mode: "live" | "demo"): ControllerDeps {
+export type VoiceMode = "openai" | "gemini" | "demo";
+
+function browserDeps(mode: VoiceMode): ControllerDeps {
   let audioEl: HTMLAudioElement | null = null;
   return {
-    createEngine: () => (mode === "live" ? new GptLiveEngine() : new SimulatedEngine()),
+    createEngine: () =>
+      mode === "openai" ? new GptLiveEngine() : mode === "gemini" ? new GeminiLiveEngine({ audioContext: audioContext() }) : new SimulatedEngine(),
     getMicrophone: async () => {
       if (!navigator.mediaDevices?.getUserMedia) throw new TypeError("mediaDevices unavailable");
       return navigator.mediaDevices.getUserMedia({
@@ -41,12 +45,13 @@ function browserDeps(mode: "live" | "demo"): ControllerDeps {
 }
 
 /** React binding for one voice conversation. Remount (change `mode`) to get a fresh controller. */
-export function useVoiceConversation(mode: "live" | "demo") {
+export function useVoiceConversation(mode: VoiceMode) {
   const [controller] = useState(() => new ConversationController(browserDeps(mode), mode === "demo"));
   const snapshot = useSyncExternalStore(controller.subscribe, controller.getSnapshot, controller.getSnapshot);
 
   useEffect(() => {
     controller.revive();
+    controller.setOnline(navigator.onLine);
     const online = () => controller.setOnline(true);
     const offline = () => controller.setOnline(false);
     const hide = () => controller.onPageHide();
